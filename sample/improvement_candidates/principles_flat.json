@@ -1,0 +1,182 @@
+[
+    {
+        "id": 1,
+        "name": "Segmentation",
+        "description": "Divide data structures or processing mechanisms into multiple parts"
+    },
+    {
+        "id": 2,
+        "name": "Integration",
+        "description": "Combine multiple data structures or processing mechanisms into a single unit"
+    },
+    {
+        "id": 3,
+        "name": "Hierarchical Organization",
+        "description": "Organize and manage structures across multiple hierarchical levels"
+    },
+    {
+        "id": 4,
+        "name": "Replication",
+        "description": "Create and utilize copies of data or processing mechanisms"
+    },
+    {
+        "id": 5,
+        "name": "Removal",
+        "description": "Remove unnecessary structures or components"
+    },
+    {
+        "id": 6,
+        "name": "Addition",
+        "description": "Introduce new structures or components"
+    },
+    {
+        "id": 7,
+        "name": "Reordering",
+        "description": "Change the execution order of operations"
+    },
+    {
+        "id": 8,
+        "name": "Inversion",
+        "description": "Reverse the direction of processing or the meaning of an operation"
+    },
+    {
+        "id": 9,
+        "name": "Parallelization",
+        "description": "Execute sequential operations concurrently"
+    },
+    {
+        "id": 10,
+        "name": "Recursion",
+        "description": "Recursively apply the same processing method to subproblems"
+    },
+    {
+        "id": 11,
+        "name": "Omission",
+        "description": "Skip unnecessary operations or operations with limited effectiveness"
+    },
+    {
+        "id": 12,
+        "name": "Pre-execution",
+        "description": "Execute operations in advance before they are needed"
+    },
+    {
+        "id": 13,
+        "name": "Deferred Execution",
+        "description": "Postpone execution until the operation is actually needed"
+    },
+    {
+        "id": 14,
+        "name": "Periodic Execution",
+        "description": "Execute operations at fixed or variable intervals"
+    },
+    {
+        "id": 15,
+        "name": "History Utilization",
+        "description": "Utilize past states or operation history in current processing"
+    },
+    {
+        "id": 16,
+        "name": "Prediction",
+        "description": "Estimate future states and utilize them in current processing"
+    },
+    {
+        "id": 17,
+        "name": "Evaluation Criteria Modification",
+        "description": "Modify the evaluation metrics used for decision-making or selection"
+    },
+    {
+        "id": 18,
+        "name": "Conditional Branching",
+        "description": "Select different processing methods depending on the input or state"
+    },
+    {
+        "id": 19,
+        "name": "Randomization",
+        "description": "Replace deterministic decision-making with probabilistic decision-making"
+    },
+    {
+        "id": 20,
+        "name": "Threshold Modification",
+        "description": "Modify the thresholds used for decision-making or switching between processing methods"
+    },
+    {
+        "id": 21,
+        "name": "Abstraction",
+        "description": "Extract essential properties from concrete information"
+    },
+    {
+        "id": 22,
+        "name": "Specialization",
+        "description": "Adapt general-purpose information or processing methods to specific conditions"
+    },
+    {
+        "id": 23,
+        "name": "Compression",
+        "description": "Reduce the amount of data required to represent information"
+    },
+    {
+        "id": 24,
+        "name": "Representation Transformation",
+        "description": "Represent information using different formats or data structures"
+    },
+    {
+        "id": 25,
+        "name": "Approximation",
+        "description": "Replace exact information or computational results with approximate alternatives"
+    },
+    {
+        "id": 26,
+        "name": "Pruning",
+        "description": "Exclude unpromising candidates from the search space"
+    },
+    {
+        "id": 27,
+        "name": "Candidate Generation",
+        "description": "Generate search candidates using new methods"
+    },
+    {
+        "id": 28,
+        "name": "Search Order Modification",
+        "description": "Modify the order or priority in which search candidates are evaluated"
+    },
+    {
+        "id": 29,
+        "name": "Problem Transformation",
+        "description": "Transform the original problem into another problem that is easier to solve"
+    },
+    {
+        "id": 30,
+        "name": "Feedback",
+        "description": "Incorporate processing results into subsequent decisions or operations"
+    },
+    {
+        "id": 31,
+        "name": "Learning",
+        "description": "Acquire decision rules or processing methods from accumulated data"
+    },
+    {
+        "id": 32,
+        "name": "Dynamic Switching",
+        "description": "Switch between processing methods according to runtime conditions"
+    },
+    {
+        "id": 33,
+        "name": "Self-Optimization",
+        "description": "Enable an algorithm to optimize its own internal structures or parameters"
+    },
+    {
+        "id": 34,
+        "name": "Constraint Relaxation",
+        "description": "Relax constraints imposed on a problem or processing method"
+    },
+    {
+        "id": 35,
+        "name": "Constraint Strengthening",
+        "description": "Introduce new constraints or strengthen existing constraints"
+    },
+    {
+        "id": 36,
+        "name": "Objective Function Modification",
+        "description": "Modify the objectives or metrics targeted by optimization"
+    }
+]

@@ -1,0 +1,34 @@
+{
+  "name": "bursty_traffic",
+  "duration_seconds": 100,
+  "request": {
+    "arrival_distribution": "poisson",
+    "arrival_rate_schedule": [
+      {
+        "start": 0,
+        "end": 30,
+        "rate": 3
+      },
+      {
+        "start": 30,
+        "end": 60,
+        "rate": 100
+      },
+      {
+        "start": 60,
+        "end": 100,
+        "rate": 3
+      }
+    ],
+    "workload_distribution": "uniform",
+    "workload_min": 10,
+    "workload_max": 100,
+    "priority_min": 1,
+    "priority_max": 10
+  },
+  "server": {
+    "count": 3,
+    "mips": [1000, 1000, 1000]
+  },
+  "seed": 42
+}

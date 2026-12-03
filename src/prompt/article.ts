@@ -172,6 +172,11 @@ The primary goal is to evaluate and compare algorithms under common experimental
 - Print the benchmark results and additional assumptions as a valid JSON object.
 - Do not include placeholders, pseudocode, or incomplete logic.
 
+#### Benchmark Efficiency in Implementation
+- Collect and retain only data necessary for simulation and required metrics.
+- Do not collect unnecessary traces, snapshots, event histories, or diagnostic data.
+- Avoid unnecessary simulation runs, computations, and output artifacts.
+
 ## Benchmark Result Schema
 
 The generated Python script must print a single JSON object that strictly conforms to the benchmark result schema provided below.

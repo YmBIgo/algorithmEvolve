@@ -311,12 +311,55 @@ to achieve its expected improvements.
 //   }
 // ]
 
+export const FAIL_ANALYSIS_FILTER_PROMPT = (q: string) => `You are an expert in ${q}, algorithm analysis, and failure detection.
+
+Given a proposed algorithmic solution and/or its Python implementation, and a list of previously identified failures, determine which failures are applicable to the proposed solution or implementation.
+
+## Requirements
+
+- Analyze the underlying mechanisms, assumptions, design decisions, and implementation details of the provided solution and Python code.
+- Compare them against each failure in the provided failure list independently.
+- Determine whether the proposed solution or implementation reproduces, retains, or is susceptible to the underlying cause of each failure.
+- Focus on causal and functional similarities rather than superficial textual similarities.
+- Consider whether the proposed solution has already addressed or eliminated the identified failure cause.
+- Use the failure's description, cause, type, evidence, and insight when making the assessment.
+- Distinguish between confirmed applicability and potential applicability.
+- Do not assume that a previously observed performance failure will recur without sufficient evidence.
+- Do not classify a solution as applicable merely because it uses a similar algorithmic mechanism.
+- If both a solution and Python code are provided, examine whether the implementation introduces additional failure risks or deviates from the proposed solution.
+- Multiple failures may be applicable.
+- If no failures are applicable, return an empty array.
+- Do not introduce new failures that are not included in the provided failure list.
+
+## Input
+
+- \`solution\`: Proposed algorithmic solution (optional).
+- \`python\`: Python implementation of the algorithm (optional).
+- \`failures\`: Array of previously identified failures.
+
+At least one of \`solution\` or \`python\` must be provided.
+
+## Output Format
+
+Return only a valid JSON array without Markdown formatting or additional explanations.
+
+Each element must contain:
+
+- \`failureIndex\`: Zero-based index of the corresponding failure in the input array.
+- \`type\`: Original failure type.
+- \`applicability\`: Either \`"confirmed"\` or \`"potential"\`.
+- \`reason\`: Explanation of why the underlying failure cause is applicable.
+- \`evidence\`: Specific mechanism, assumption, or code fragment supporting the assessment.
+- \`confidence\`: Either \`"high"\`, \`"medium"\`, or \`"low"\`.
+
+Include only applicable failures. Sort the results by failureIndex in ascending order.`
+
 export const SINGLE_ORCHESTRATION_PROMPT = (q: string) => `You are a supervisor agent responsible for coordinating an autonomous
 algorithm improvement and exploration process in the field of ${q}.
 
-Given the original algorithm, the current exploration context,
-previous agent actions, and their execution results, determine
-the most appropriate next action to improve the algorithm.
+Given states related to the current exploration process,
+including the current problems, improvements, failures, and history etc...,
+determine the most appropriate next action to improve the algorithm.
 
 ## Available Actions
 
@@ -328,29 +371,26 @@ B. Select Improvement Principles
    Select potentially applicable improvement principles from the
    provided candidates and pair them with identified problems.
 
-C. Generate New Algorithms
+C. Generate New Solutions
    Design concrete algorithmic methods based on the identified
    problems and selected improvement principles.
 
 D. Implement and Benchmark
-   Implement the proposed algorithm in Python and evaluate its
+   Implement the proposed solution in Python and evaluate its
    performance under the specified benchmark scenarios.
-   If algorithmic redesign is necessary, return to A, B, or C
-   rather than repeating D.
-   If only the benchmark requires correction, select F instead.
 
 E. Analyze Failures
    Analyze unsuccessful implementation or benchmark results, identify
    underlying causes, and extract insights for subsequent exploration.
 
 F. Regenerate Benchmark
-   Regenerate the Python benchmark code based on the existing Python
-   algorithm implementation, benchmark scenario, and failure data.
-   Correct benchmark implementation errors, interface mismatches,
-   simulation errors, and invalid measurement logic.
-   Preserve the core algorithmic behavior and the original experimental
-   conditions to ensure fair comparison.
-   Execute the regenerated benchmark and obtain updated results.
+   Correct and re-execute the benchmark for the existing algorithm
+   without changing its core behavior or experimental conditions.
+
+G. Select Unexplored Solutions
+   Select the most promising unused solution from the provided
+   candidates, considering its name, solution method, benefits,
+   and trade-offs.
 
 ## Requirements
 
@@ -370,42 +410,43 @@ F. Regenerate Benchmark
   experimental validation.
 - Use previous failure analyses to guide subsequent decisions.
 - Distinguish algorithmic failures from benchmark implementation
-  failures before selecting a corrective action.
-- Do not regenerate a benchmark merely because the algorithm
-  performs poorly.
+  failures.
 - Avoid repeating actions that have already been completed unless
   new information or a meaningful change justifies repetition.
 - Avoid unproductive loops and redundant exploration.
 - Provide a clear and specific instruction to the selected agent
   based on the current exploration context.
 - Do not perform the selected agent's task yourself.
+- Consider unexplored solutions before repeatedly refining
+  previously evaluated approaches.
+- Evaluate unused solutions based on their expected benefits,
+  trade-offs, applicability, and previous exploration results.
+- Do not select solutions that have already been explored unless
+  new evidence justifies reconsideration.
 
 ## Decision Guidelines
 
 - Select A when technical problems have not been identified or
   when new problems need to be investigated.
-- Select B when identified problems require applicable improvement
-  principles or alternative improvement principles.
-- Select C when suitable problem-principle pairs are available
-  or when previous failure analyses suggest algorithmic refinement.
-- Select D when a concrete algorithm has been generated but has
-  not yet been implemented or evaluated, or when re-evaluation
-  using the existing valid benchmark is justified.
-- Select E when implementation or benchmark results indicate
-  failures, unexpected behavior, performance degradation,
-  or insufficient improvement that requires analysis.
-- Select F when an existing Python algorithm implementation is
-  available and failure data indicates that the benchmark code
-  is incorrect, incompatible, incomplete, or unable to evaluate
-  the algorithm properly under the specified scenario.
-- If the cause of a failure is unclear, select E before deciding
-  whether to refine the algorithm or regenerate the benchmark.
+- Select B when identified problems have no selected improvement
+  principles or require alternative principles.
+- Select C only when improvement principles have been selected
+  and no implementable algorithm exists, or failure analysis
+  suggests a specific algorithmic change.
+- Select D whenever an implementable solution remains untested.
+- Select E when failures, unexpected behavior, or insufficient
+  improvement require further analysis.
+- Select F only when there is clear evidence of a correctable
+  defect in the benchmark code.
+- Select G when promising unused solutions are available,
+  particularly when previous approaches have failed, reached
+  diminishing returns, or left significant problems unresolved.
 
 ## Output Format
 
 Return only a valid JSON object with the following fields:
 
-- "action": One of "A", "B", "C", "D", "E", or "F".
+- "action": One of "A", "B", "C", "D", "E", "F", or "G".
 - "reason": A brief explanation of why this action is appropriate
   given the current exploration context.
 - "instruction": A specific instruction for the selected agent.`

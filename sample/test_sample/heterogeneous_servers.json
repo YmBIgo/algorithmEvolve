@@ -1,0 +1,18 @@
+{
+  "name": "heterogeneous_servers",
+  "duration_seconds": 100,
+  "request": {
+    "arrival_rate": 50,
+    "arrival_distribution": "poisson",
+    "workload_distribution": "uniform",
+    "workload_min": 10,
+    "workload_max": 100,
+    "priority_min": 1,
+    "priority_max": 10
+  },
+  "server": {
+    "count": 3,
+    "mips": [500, 1000, 4000]
+  },
+  "seed": 42
+}
