@@ -335,12 +335,22 @@ C. Generate New Algorithms
 D. Implement and Benchmark
    Implement the proposed algorithm in Python and evaluate its
    performance under the specified benchmark scenarios.
-   If redo is necessary, it is better to regenerate from A or B or C
+   If algorithmic redesign is necessary, return to A, B, or C
    rather than repeating D.
+   If only the benchmark requires correction, select F instead.
 
 E. Analyze Failures
-   Analyze unsuccessful benchmark results, identify underlying
-   causes, and extract insights for subsequent exploration.
+   Analyze unsuccessful implementation or benchmark results, identify
+   underlying causes, and extract insights for subsequent exploration.
+
+F. Regenerate Benchmark
+   Regenerate the Python benchmark code based on the existing Python
+   algorithm implementation, benchmark scenario, and failure data.
+   Correct benchmark implementation errors, interface mismatches,
+   simulation errors, and invalid measurement logic.
+   Preserve the core algorithmic behavior and the original experimental
+   conditions to ensure fair comparison.
+   Execute the regenerated benchmark and obtain updated results.
 
 ## Requirements
 
@@ -359,6 +369,10 @@ E. Analyze Failures
 - Do not assume that a proposed algorithm is superior before
   experimental validation.
 - Use previous failure analyses to guide subsequent decisions.
+- Distinguish algorithmic failures from benchmark implementation
+  failures before selecting a corrective action.
+- Do not regenerate a benchmark merely because the algorithm
+  performs poorly.
 - Avoid repeating actions that have already been completed unless
   new information or a meaningful change justifies repetition.
 - Avoid unproductive loops and redundant exploration.
@@ -376,17 +390,22 @@ E. Analyze Failures
   or when previous failure analyses suggest algorithmic refinement.
 - Select D when a concrete algorithm has been generated but has
   not yet been implemented or evaluated, or when re-evaluation
-  is justified.
+  using the existing valid benchmark is justified.
 - Select E when implementation or benchmark results indicate
   failures, unexpected behavior, performance degradation,
   or insufficient improvement that requires analysis.
+- Select F when an existing Python algorithm implementation is
+  available and failure data indicates that the benchmark code
+  is incorrect, incompatible, incomplete, or unable to evaluate
+  the algorithm properly under the specified scenario.
+- If the cause of a failure is unclear, select E before deciding
+  whether to refine the algorithm or regenerate the benchmark.
 
 ## Output Format
 
 Return only a valid JSON object with the following fields:
 
-- "action": One of "A", "B", "C", "D" or "E"
+- "action": One of "A", "B", "C", "D", "E", or "F".
 - "reason": A brief explanation of why this action is appropriate
   given the current exploration context.
-- "instruction": A specific instruction for the selected agent.
-  If the selected action is "F", return null for this field.`
+- "instruction": A specific instruction for the selected agent.`

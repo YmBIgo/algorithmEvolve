@@ -5,7 +5,7 @@ import { GET_BENCHMARK_FROM_CODE_PROMPT, GET_SAMPLE_CODE_FROM_ARTICLE_PROMPT } f
 import { tryReadFile, tryWriteFile } from "./utils/files.js";
 import { runPython } from "./utils/process.js";
 
-const VALID_ACTIONS = ["A", "B", "C", "D", "E"];
+const VALID_ACTIONS = ["A", "B", "C", "D", "E", "F"];
 const MAX_DEPTH = 15;
 
 async function main(q: string, doi: string) {
@@ -68,7 +68,8 @@ async function main(q: string, doi: string) {
   console.log("Start Orchestration Loop");
   while(depth < MAX_DEPTH) {
     console.log(`Depth: ${depth}`);
-    const prompt = `[History]\n\n${history.join("\n")}`
+    const prompt = `[History]\n\n${history.join("\n")}
+failures : ${currentFailures.join("\n")}`
     const response1String = await openAIClient.getResponse(prompt, SINGLE_ORCHESTRATION_PROMPT(targetTechlonogy), false);
     const response1 = JSON.parse(response1String);
     if (!response1 || !response1.action || !VALID_ACTIONS.includes(response1.action)) {
@@ -134,7 +135,7 @@ async function main(q: string, doi: string) {
       case "D":
         // Handle action D
         console.log("Selected D : Get Sample Code And Benchmark")
-        const q4Prompt = `abstract : ${abstractTitle}/${abstractText}\ndoi : ${doiText}\nfail analysis: ${currentFailures.join("\n")}`;
+        const q4Prompt = `abstract : ${abstractTitle}/${abstractText}\ndoi : ${doiText}\nfailures : ${currentFailures.join("\n")}`;
         const q4ResponseString = await openAIClient.getResponse(q4Prompt, GET_SAMPLE_CODE_FROM_ARTICLE_PROMPT(targetTechlonogy), false);
         pythonCode = q4ResponseString;
         history.push(`Agent > Python Sample Code for ${abstractTitle}: ${q4ResponseString}`);
@@ -145,7 +146,9 @@ async function main(q: string, doi: string) {
           console.error(`Failed to create agent directory: ${error}`);
           break;
         }
-        const q4_2Prompt = `algorithm : ${q4ResponseString}\nscenario : ${benchmarkString}`;
+        const q4_2Prompt = `algorithm : ${q4ResponseString}
+scenario : ${benchmarkString}
+failures : ${currentFailures.join("\n")}`;
         let q4_2ResponseString = await openAIClient.getResponse(q4_2Prompt, GET_BENCHMARK_FROM_CODE_PROMPT(targetTechlonogy), false);
         if (q4_2ResponseString === "null" && benchmarkStringOriginal && benchmarkString === benchmarkStringOriginal) {
           q4_2ResponseString = benchmarkStringOriginal;
@@ -180,8 +183,31 @@ History:\n${history.join("\n")}`;
         try {
           await fs.mkdir(`${agentFilePath}/${depth}`, { recursive: true });
           await tryWriteFile(`${agentFilePath}/${depth}/failure.json`, q5ResponseString);
+          const failureData = JSON.parse(q5ResponseString);
+          if (!Array.isArray(failureData) || failureData.length === 0 || failureData.some(f => typeof f !== "object")) {
+            throw new Error("Failure data is not an array");
+          }
+          currentFailures = failureData.map(f => `failure: ${f.failure}\ncause: ${f.cause}\ntype: ${f.type}\nevidence: ${f.evidence}\nconfidence: ${f.confidence}\ninsight: ${f.insight}`);
         } catch(error) {
           console.error("Failed to write failure file: " + error);
+        }
+        break;
+      case "F":
+        const q6Prompt = `algorithm : ${pythonCode}
+scenario : ${benchmarkString}
+failures : ${currentFailures.join("\n")}`;
+        const q6ResponseString = await openAIClient.getResponse(q6Prompt, GET_BENCHMARK_FROM_CODE_PROMPT(targetTechlonogy), false);
+        try {
+          await tryWriteFile(`${agentFilePath}/${depth}/benchmark.py`, q6ResponseString);
+        } catch (error) {
+          console.error(`Failed to write benchmark file: ${error}`);
+          break;
+        }
+        if (!q6ResponseString || q6ResponseString !== "null") {
+          console.log("Executing benchmark... @ " + `${agentFilePath}/${depth}/benchmark.py`)
+          const r = await runPython(`${agentFilePath}/${depth}/benchmark.py`);
+          await fs.writeFile(`${agentFilePath}/${depth}/result.json`, JSON.stringify(r), { flag: 'w' });
+          benchmarkString = JSON.stringify(r);
         }
         break;
       default:
