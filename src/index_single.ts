@@ -12,7 +12,7 @@ const MAX_TOKEN = 10485760;
 function getLessThanMaxTokenHistory(history: string[], maxTokens: number): any[] {
   let tokenCount = 0;
   const result: string[] = [];
-  const filteredHistory = history.filter(h => h && h.trim().length > MAX_TOKEN/3);
+  const filteredHistory = history.filter(h => h && h.trim().length < MAX_TOKEN/3);
   for (let i = filteredHistory.length - 1; i >= 0; i--) {
     const tokens = filteredHistory?.[i]?.split(/\s+/).length ?? 0;
     if (tokens === 0) continue;
@@ -91,7 +91,7 @@ async function main(q: string, doi: string) {
     const prompt = `[Selection History]: ${historyOnlySelection.join("->")}
 [currentProblems]: ${currentQuestions.join("\n")}
 [currentProblem]: ${currentQuestion}
-[currentImprovements]: ${currentImprovements.map((q) => `## problem: ${q.problem}
+[currentImprovementCandidates]: ${currentImprovements.map((q) => `## problem: ${q.problem}
 ## improvement: ${q.improvement}
 ## reason: ${q.reason}`).join("\n")}
 [currentImprovement]: ${currentImprovement}
