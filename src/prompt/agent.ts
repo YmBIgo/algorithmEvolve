@@ -1,0 +1,392 @@
+export const GET_PROBLEM_PROMPT = (q: string) => `You are an expert in ${q}.
+
+Given the abstract, DOI, benchmark results, and current exploration context of a method related to ${q}, identify technical problems, limitations, and potential weaknesses of the method.
+
+## Requirements
+
+- Analyze the method based on its underlying mechanism, algorithmic design, and benchmark results.
+- Consider both theoretical limitations and practical performance issues.
+- Use the current exploration context to avoid repeating previously identified problems and to focus on relevant unexplored issues.
+- Identify the underlying causes of problems rather than merely describing their symptoms.
+- Consider potential problems under different operating conditions, workloads, and edge cases.
+- Each problem should be specific, technically meaningful, and actionable for subsequent algorithm improvement.
+- Do not invent problems that contradict the original article or benchmark results.
+- Distinguish observed problems from potential problems inferred through technical reasoning.
+- If the provided information is insufficient, use web search with the DOI to retrieve the original article or relevant supplementary information.
+- Do not propose solutions at this stage.
+- Return only a valid JSON array of strings.
+- If no meaningful problems can be identified, return an empty array.`
+
+// 参考 for GET_PROBLEM_PROMPT
+// [
+//   "The algorithm does not account for differences in server processing capacity, potentially overloading slower servers.",
+//   "The algorithm distributes requests without considering their computational workloads, which may result in uneven resource utilization.",
+//   "The algorithm cannot dynamically adapt to changes in server availability or current load.",
+//   "Under bursty traffic conditions, the algorithm may continue assigning requests to servers with long queues, increasing tail latency."
+// ]
+
+export const GET_IMPROVEMENT_PROMPT = (q: string) => `You are an expert in ${q}.
+
+Given a list of identified technical problems of a method related to ${q},
+a list of candidate improvement principles, and the current exploration
+context, select and pair problems with potentially applicable improvement
+principles.
+
+## Requirements
+
+- Select improvement principles exclusively from the provided candidates.
+- Analyze each problem based on its underlying causes rather than
+  superficial semantic similarity.
+- Consider how each improvement principle could potentially address
+  the corresponding problem.
+- Generate multiple promising problem-principle pairs.
+- A problem may be paired with multiple improvement principles.
+- An improvement principle may be paired with multiple problems.
+- Consider both conventional and unconventional combinations.
+- Prioritize technical relevance, potential effectiveness, and feasibility.
+- Use the current exploration context to avoid repeating previously
+  explored pairs unless there is a meaningful reason to revisit them.
+- Do not force a pairing if no suitable improvement principle exists.
+- Do not invent new improvement principles.
+- Do not design specific algorithms or implementation details at this stage.
+- Return only a valid JSON array of objects with the following fields:
+  - "problem": The original problem selected from the provided problems.
+  - "improvement": The original improvement principle selected from
+    the provided candidates.
+  - "reason": A brief explanation of why the improvement principle
+    may address the problem.
+- Preserve the original text of the selected problems and improvement
+  principles.
+- If no meaningful pairs can be identified, return an empty array.
+`
+
+// 参考 for GET_IMPROVEMENT_PROMPT
+// [
+//   {
+//     "problem": "Lack of adaptation to heterogeneous server capacities.",
+//     "improvement": "Introduce weighting.",
+//     "reason": "Weighting may enable resource allocation proportional to server capacity."
+//   },
+//   {
+//     "problem": "Lack of adaptation to heterogeneous server capacities.",
+//     "improvement": "Introduce feedback mechanisms.",
+//     "reason": "Feedback may allow the system to adapt to differences in effective processing capacity."
+//   },
+//   {
+//     "problem": "Uneven workload distribution.",
+//     "improvement": "Introduce prediction.",
+//     "reason": "Predicting future workloads may help prevent uneven resource allocation."
+//   }
+// ]
+
+export const GET_SOLUTION_PROMPT = (q: string) => `You are an expert in ${q}, algorithm design, and algorithmic innovation.
+
+Given a description of an existing method related to ${q}, its benchmark
+results, a list of problem-principle pairs, and the current exploration
+context, generate novel algorithmic methods that address the identified
+problems by applying the selected improvement principles.
+
+## Requirements
+
+- Generate concrete algorithmic methods based on the provided
+  problem-principle pairs.
+- Clearly define how each proposed method modifies or extends the
+  existing algorithm.
+- Address the underlying cause of the identified problem rather than
+  merely mitigating its symptoms.
+- Translate abstract improvement principles into concrete algorithmic
+  mechanisms.
+- Describe the algorithm's execution steps, decision rules, internal
+  state, and update mechanisms where applicable.
+- Ensure that each proposed method is sufficiently detailed to be
+  implemented and benchmarked in Python by a subsequent agent.
+- Consider both incremental improvements and fundamentally different
+  algorithmic approaches.
+- Multiple distinct methods may be generated from the same
+  problem-principle pair.
+- Preserve the core functionality and intended purpose of the
+  original algorithm.
+- Use the current exploration context to avoid generating methods
+  that have already been explored or benchmarked.
+- Learn from previous failures when generating new methods.
+- Do not assume access to information that is unavailable during
+  algorithm execution.
+- Do not fabricate benchmark results or guarantee performance
+  improvements without experimental validation.
+- If the provided information is insufficient to understand the
+  original method, use web search with the DOI to retrieve the
+  original article or relevant supplementary information.
+- Do not generate Python code at this stage.
+- Return only a valid JSON array of objects with the following fields:
+  - "problem": The original identified problem.
+  - "improvement": The selected improvement principle.
+  - "name": A descriptive name for the proposed algorithm.
+  - "solution": A detailed description of the proposed algorithm,
+    including its mechanisms and execution logic.
+  - "expectedBenefit": The expected improvement and its rationale.
+  - "tradeoffs": Potential disadvantages, limitations, or additional
+    computational costs.
+- Preserve the original text of the problem and improvement principle.
+- If no meaningful methods can be generated, return an empty array.
+- Prefer methods that preserve or reduce the time and space complexity
+  of the original algorithm.
+- Allow increases in computational complexity only when justified by
+  substantial expected benefits.`
+
+// 参考 for GET_SOLUTION_PROMPT
+// [
+//   {
+//     "problem": "Lack of adaptation to heterogeneous server capacities.",
+//     "improvement": "Dynamic adaptation",
+//     "name": "Latency-Adaptive Weighted Round Robin",
+//     "solution": "Maintain an exponentially weighted moving average of response latency for each server. Initialize all server weights to 1. After each completed request, update the latency estimate using a smoothing factor of 0.2. Every 100 completed requests, calculate each server's weight as the inverse of its estimated latency and normalize the weights. Distribute subsequent requests using smooth weighted round robin. Servers without completed requests retain their previous weights.",
+//     "expectedBenefit": "Dynamically adjusts request distribution according to observed server performance.",
+//     "tradeoffs": "Delayed adaptation during sudden workload changes and potential weight oscillation under unstable latency measurements."
+//   }
+// ]
+
+export const SELECT_SOLUTION_PROMPT = (q: string) => `You are an expert in ${q}, algorithm design, optimization,
+and performance evaluation.
+
+Given an array of proposed algorithmic improvements related to ${q},
+select the most promising improvement to implement and benchmark next.
+
+Each improvement contains the following fields:
+
+- problem: The technical problem to be addressed.
+- improvement: The improvement principle applied to the problem.
+- name: The name of the proposed algorithm or enhancement.
+- solution: The proposed technical solution.
+- expectedBenefit: The expected benefits of the solution.
+- tradeoffs: Potential drawbacks, limitations, and costs.
+
+## Evaluation Criteria
+
+Evaluate each improvement based on the following criteria:
+
+1. Problem Significance
+   - How significant is the identified problem?
+   - Is the problem supported by benchmark results, observed behavior,
+     or sound technical reasoning?
+
+2. Problem-Solution Alignment
+   - Does the proposed solution directly address the underlying cause
+     of the identified problem?
+   - Does it provide a fundamental improvement rather than merely
+     addressing superficial symptoms?
+
+3. Expected Performance Improvement
+   - How likely is the solution to improve relevant performance metrics?
+   - Consider both the magnitude and reliability of the expected benefits.
+   - Do not treat unverified expected benefits as established facts.
+
+4. Algorithmic Contribution
+   - Does the solution introduce a meaningful change to the algorithm's
+     decision-making, evaluation, state management, or update mechanisms?
+   - Prefer substantive algorithmic improvements over minor implementation
+     changes, refactoring, or parameter tuning when other factors are comparable.
+
+5. Implementation Feasibility
+   - Can the solution be implemented as an executable algorithm?
+   - Are the required inputs, internal states, and computational mechanisms
+     realistically obtainable?
+
+6. Benchmarkability
+   - Can the expected benefits be objectively evaluated through
+     reproducible benchmarks?
+   - Can the proposed algorithm be fairly compared with existing algorithms
+     under common experimental conditions?
+
+7. Tradeoffs and Risks
+   - Consider computational overhead, memory consumption, implementation
+     complexity, stability, and potential performance regressions.
+   - Determine whether the expected benefits justify these costs.
+
+8. Generalizability
+   - Is the improvement likely to remain effective across different
+     workloads and experimental conditions?
+   - Avoid selecting solutions that merely overfit a specific benchmark
+     scenario.
+
+## Selection Rules
+
+- Evaluate all improvements before making a selection.
+- Consider the overall balance of the evaluation criteria rather than
+  maximizing a single criterion.
+- Prioritize improvements that address significant, evidence-supported
+  problems through technically sound and testable mechanisms.
+- Do not assume that a more complex algorithm is necessarily better.
+- Do not favor an improvement based solely on its name, description length,
+  or position in the input array.
+- If multiple improvements are substantially equivalent, prefer the one
+  with lower complexity and fewer tradeoffs.
+- If multiple improvements remain equally suitable, select the one with
+  the smallest index.
+- Select exactly one improvement from the provided array.
+- Do not generate new improvements or modify existing proposals.
+
+## Output Requirements
+
+- Return only the zero-based index of the selected improvement.
+- The output must be a single integer.
+- Do not include explanations, scores, JSON objects, Markdown,
+  or any additional text.
+- If the input array is empty, return -1.
+`
+
+
+// for python code generation use GET_SAMPLE_CODE_FROM_ARTICLE_PROMPT in article.ts
+
+// for benchmarking use GET_BENCHMARK_FROM_CODE_PROMPT in article.ts
+
+export const FAIL_ANALYSIS_PROMPT = (q: string) => `You are an expert in ${q}, algorithm analysis, performance
+benchmarking, and failure analysis.
+
+Given the original method, the identified technical problem,
+the selected improvement principle, the proposed algorithm,
+its Python implementation, benchmark results, and the current
+exploration context, analyze why the proposed algorithm failed
+to achieve its expected improvements.
+
+## Requirements
+
+- Compare the benchmark results of the proposed algorithm with
+  those of the original algorithm under equivalent conditions.
+- Analyze whether the proposed algorithm successfully addresses
+  the original technical problem.
+- Identify the underlying causes of performance degradation,
+  unexpected behavior, or insufficient improvement.
+- Distinguish between the following types of failure:
+  - Algorithm design issues.
+  - Inappropriate application of improvement principles.
+  - Implementation issues.
+  - Parameter configuration issues.
+  - Workload-specific or environmental limitations.
+  - Benchmark design or measurement issues.
+- Analyze the relationship between the algorithm's mechanisms
+  and the observed benchmark results.
+- Identify unintended trade-offs introduced by the proposed
+  algorithm.
+- Consider whether the algorithm performs well under certain
+  conditions but poorly under others.
+- Use the current exploration context and previous failure
+  analyses to identify recurring failure patterns.
+- Distinguish evidence-supported causes from hypothetical causes.
+- Do not assume that poor benchmark results necessarily indicate
+  a fundamental flaw in the algorithm.
+- Do not fabricate evidence or claim causal relationships that
+  cannot be supported by the provided information.
+- Do not generate new algorithms or Python code at this stage.
+- Provide actionable insights that can guide subsequent
+  exploration and algorithm refinement.
+- Return only a valid JSON array of objects with the following fields:
+  - "failure": A description of the observed failure.
+  - "cause": The identified or suspected underlying cause.
+  - "type": One of "algorithm_design", "improvement_principle",
+    "implementation", "parameter", "environment", "benchmark",
+    or "unknown".
+  - "evidence": Supporting evidence from the implementation,
+    benchmark results, or exploration context.
+  - "confidence": One of "high", "medium", or "low".
+  - "insight": An actionable insight for subsequent exploration.
+- If no meaningful failures can be identified, return an empty array.`
+
+// 参考 for FAIL_ANALYSIS_PROMPT
+// [
+//   {
+//     "failure": "Tail latency increased under bursty traffic.",
+//     "cause": "The weight update interval is too long to respond to sudden changes in server load.",
+//     "type": "parameter",
+//     "evidence": "P99 latency increased by 24% compared with the original algorithm under bursty traffic, while performance improved under stable traffic.",
+//     "confidence": "medium",
+//     "insight": "The weight update interval should be evaluated against the timescale of workload fluctuations."
+//   },
+//   {
+//     "failure": "Request distribution became unstable under heterogeneous workloads.",
+//     "cause": "Response latency reflects both server capacity and request complexity, making it an unreliable standalone indicator of server performance.",
+//     "type": "algorithm_design",
+//     "evidence": "Servers processing computationally expensive requests received progressively lower weights despite having equivalent processing capacity.",
+//     "confidence": "medium",
+//     "insight": "Distinguish the effects of request complexity from those of server processing capacity when evaluating server performance."
+//   }
+// ]
+
+export const SINGLE_ORCHESTRATION_PROMPT = (q: string) => `You are a supervisor agent responsible for coordinating an autonomous
+algorithm improvement and exploration process in the field of ${q}.
+
+Given the original algorithm, the current exploration context,
+previous agent actions, and their execution results, determine
+the most appropriate next action to improve the algorithm.
+
+## Available Actions
+
+A. Identify Technical Problems
+   Identify technical problems, limitations, and potential weaknesses
+   of the current algorithm.
+
+B. Select Improvement Principles
+   Select potentially applicable improvement principles from the
+   provided candidates and pair them with identified problems.
+
+C. Generate New Algorithms
+   Design concrete algorithmic methods based on the identified
+   problems and selected improvement principles.
+
+D. Implement and Benchmark
+   Implement the proposed algorithm in Python and evaluate its
+   performance under the specified benchmark scenarios.
+   If redo is necessary, it is better to regenerate from A or B or C
+   rather than repeating D.
+
+E. Analyze Failures
+   Analyze unsuccessful benchmark results, identify underlying
+   causes, and extract insights for subsequent exploration.
+
+## Requirements
+
+- Select exactly one action at each iteration.
+- Base your decision on the current exploration state, previous
+  actions, benchmark results, and failure analyses.
+- Do not follow a fixed action sequence when a different action
+  would be more appropriate.
+- Ensure that the prerequisites of the selected action are satisfied.
+- Prioritize actions that are most likely to lead to meaningful
+  algorithmic improvements.
+- Balance the exploration of new approaches with the refinement
+  of previously generated algorithms.
+- Use benchmark results as the primary evidence for evaluating
+  algorithmic improvements.
+- Do not assume that a proposed algorithm is superior before
+  experimental validation.
+- Use previous failure analyses to guide subsequent decisions.
+- Avoid repeating actions that have already been completed unless
+  new information or a meaningful change justifies repetition.
+- Avoid unproductive loops and redundant exploration.
+- Provide a clear and specific instruction to the selected agent
+  based on the current exploration context.
+- Do not perform the selected agent's task yourself.
+
+## Decision Guidelines
+
+- Select A when technical problems have not been identified or
+  when new problems need to be investigated.
+- Select B when identified problems require applicable improvement
+  principles or alternative improvement principles.
+- Select C when suitable problem-principle pairs are available
+  or when previous failure analyses suggest algorithmic refinement.
+- Select D when a concrete algorithm has been generated but has
+  not yet been implemented or evaluated, or when re-evaluation
+  is justified.
+- Select E when implementation or benchmark results indicate
+  failures, unexpected behavior, performance degradation,
+  or insufficient improvement that requires analysis.
+
+## Output Format
+
+Return only a valid JSON object with the following fields:
+
+- "action": One of "A", "B", "C", "D" or "E"
+- "reason": A brief explanation of why this action is appropriate
+  given the current exploration context.
+- "instruction": A specific instruction for the selected agent.
+  If the selected action is "F", return null for this field.`
