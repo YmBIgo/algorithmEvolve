@@ -7,7 +7,7 @@ import { runPython } from "./utils/process.js";
 
 const VALID_ACTIONS = ["A", "B", "C", "D", "E", "F", "G"];
 const MAX_DEPTH = 20;
-const MAX_TOKEN = 10485760;
+const MAX_TOKEN = 100000; // old data would be removed
 
 function getLessThanMaxTokenHistory(history: string[], maxTokens: number): any[] {
   let tokenCount = 0;
@@ -241,12 +241,17 @@ failures : ${currentFailures.join("\n")}`;
             const r = await runPython(`${agentFilePath}/${depth}/benchmark.py`);
             await fs.writeFile(`${agentFilePath}/${depth}/result.json`, JSON.stringify(r), { flag: 'w' });
             benchmarkString = JSON.stringify(r);
+          } else {
+            console.warn("Benchmark response is null or empty.");
+            history.push(`Agent > Benchmark response is null or empty.`);
           }
           if (currentFailures.length > 0) {
             // filter failure
-            const q3_failiurePrompt = `python: ${JSON.stringify(pythonCode)}
-  python benchmark: ${pythonBenchmark}
-  failures: ${currentFailures.join("\n")}`;
+            const q3_failiurePrompt = `Reason: ${reason}
+Instruction: ${instruction}
+python: ${JSON.stringify(pythonCode)}
+python benchmark: ${pythonBenchmark}
+failures: ${currentFailures.join("\n")}`;
             const q3_failureResponseString = await openAIClient.getResponse(q3_failiurePrompt, FAIL_ANALYSIS_FILTER_PROMPT(targetTechlonogy), false);
             const applicableFailures = JSON.parse(q3_failureResponseString);
             const failureIndex = applicableFailures.map((f: any) => f.failureIndex);
@@ -387,6 +392,6 @@ const targetTechlonogy = "Round Robin, load balancing";
 // 10.1109_smartcloud55982.2022.00044
 // 10.1109_icaace61206.2024.10549453
 // 10.12928_telkomnika.v16i3.5601
-// 10.1088_1742-6596_2404_1_012047
-const doi = "10.1088_1742-6596_2404_1_012047";
+// 10.1088_1742-6596_2404_1_012047 -> difficult to improve solution
+const doi = "10.1109_icaace61206.2024.10549453";
 main(targetTechlonogy, doi);

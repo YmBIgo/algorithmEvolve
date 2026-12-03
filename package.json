@@ -10,7 +10,8 @@
     "build": "tsc",
     "start": "node ./dist/index.js",
     "prepare": "node ./dist/preparation.js",
-    "single": "node ./dist/index_single.js"
+    "single": "node ./dist/index_single.js",
+    "single-tree": "node ./dist/index_single_tree.js"
   },
   "keywords": [],
   "author": "",

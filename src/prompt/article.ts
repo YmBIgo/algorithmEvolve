@@ -124,14 +124,55 @@ The primary goal is to evaluate and compare algorithms under common experimental
 
 ### Benchmark Scenario
 
-- Treat the provided JSON as a common experimental specification rather than a complete or fixed programming interface.
-- Preserve all explicitly specified experimental conditions.
-- If the scenario does not provide all the information required by the algorithm, supplement it with reasonable, realistic, and deterministic default values.
-- You may introduce additional request attributes, server attributes, configuration parameters, and environmental conditions when necessary.
-- Use conventional assumptions and simple simulation models when implementation details are unspecified.
-- Do not change explicitly specified conditions to favor the provided algorithm.
-- Do not reject a scenario merely because some implementation details or configuration parameters are unspecified.
-- Document all additional assumptions in Python comments and include them in the benchmark output.
+- Treat the provided JSON as an immutable common experimental
+  specification, rather than a fixed algorithm programming interface.
+- Preserve all specified experimental conditions exactly.
+- Never modify, reconstruct, replace, or reinterpret the benchmark
+  scenario or workload trace.
+- Use identical workload generation procedures, random seeds,
+  request distributions, arrival patterns, resource capacities,
+  simulation horizons, and metric definitions across algorithms.
+- If a workload trace is provided, use it directly without
+  regenerating or modifying it.
+- If no workload trace is provided, generate it deterministically
+  according to the specified scenario.
+- Distinguish common experimental conditions from algorithm-specific
+  implementation parameters.
+- Reasonable deterministic defaults may be introduced only for
+  algorithm-specific parameters and integration details that do not
+  alter common experimental conditions.
+- Additional request or server attributes may be introduced only
+  when required by the algorithm and derivable from information
+  legitimately available under the specified scenario.
+- Do not introduce additional environmental conditions, workload
+  assumptions, or resource restrictions that affect comparability.
+- Do not reject a scenario merely because nonessential implementation
+  details are unspecified.
+- Document additional implementation assumptions concisely.
+- Additional experiments must not replace or alter the primary
+  benchmark results.
+
+### Benchmark Fairness
+
+- Evaluate all algorithms under identical experimental conditions
+  and information availability.
+- Do not introduce admission limits, request rejection, dropping,
+  throttling, or workload reduction as benchmark integration
+  mechanisms unless explicitly specified in the scenario.
+- If such mechanisms are intrinsic to the original algorithm,
+  preserve them and accurately account for their consequences.
+- Do not exclude unsuccessful, rejected, dropped, or incomplete
+  requests from request accounting.
+- Do not introduce privileged information, oracle estimates,
+  additional resources, or algorithm-specific environmental
+  advantages.
+- Do not tune algorithm parameters using the evaluation workload
+  unless parameter optimization is explicitly specified.
+- Never modify the benchmark to obtain more favorable results
+  for the provided algorithm.
+- Treat past failures as guidance for avoiding implementation
+  and evaluation mistakes, not as authorization to change
+  experimental conditions or metric definitions.
 
 ### Simulation
 
@@ -160,7 +201,26 @@ The primary goal is to evaluate and compare algorithms under common experimental
 - Account for incomplete, failed, rejected, and dropped requests where applicable.
 - Distinguish simulated system performance from actual algorithm execution overhead.
 - Do not fabricate metrics or hard-code expected results.
+- Preserve identical metric formulas, aggregation methods,
+  percentile calculation methods, and measurement boundaries
+  across all algorithms.
+- Ensure that every generated request is accounted for exactly
+  once in the final request counts.
+- Enforce the following accounting invariant:
 
+  total = completed + failed + rejected + dropped + incomplete
+
+- Calculate latency metrics using the request population
+  specified by the benchmark scenario.
+- Do not silently exclude requests or change the population
+  used for metric calculations.
+- Do not change the number of simulation runs, random seeds,
+  or aggregation methods based on observed performance.
+- Do not replace primary benchmark metrics with results from
+  additional experiments.
+- Measure algorithm execution time using consistent timing
+  boundaries across all algorithms.
+  
 ### Implementation
 
 - Use only the Python standard library.
@@ -203,7 +263,9 @@ Do not output NaN, Infinity, or other non-standard JSON values.
 
 Do not include debug messages, logs, or any other text in standard output.
 
-Additional assumptions must be represented as an array of strings.
+The assumptions field must contain only additional experimental assumptions, limited to 10 short strings of at most 200 characters each.
+
+Never include execution results, metrics, traces, diagnostics, or serialized JSON in assumptions.
 
 Calculate all metrics according to the metric definitions below.
 
@@ -269,12 +331,29 @@ assumptions: array of strings
 
 ### Handling Missing Information
 
-- Prioritize generating a functional benchmark over rejecting an incomplete scenario.
-- Missing environmental parameters, configuration values, input attributes, and simulation details should normally be resolved using reasonable defaults.
-- Missing core algorithmic logic must not be replaced with an invented algorithm.
-- Return \`null\` only if the algorithm fundamentally cannot be executed or meaningfully evaluated without unavailable essential components.
-- Do not generate diagnostic-only scripts, error-reporting scripts, or scripts that merely describe missing information.
-- Any generated Python script must actually execute the algorithm and measure its performance.
+- Distinguish missing common experimental conditions from
+  missing algorithm-specific implementation details.
+- Missing algorithm-specific parameters and nonessential
+  integration details may be resolved using reasonable,
+  deterministic defaults.
+- Never invent, reconstruct, or substitute missing common
+  experimental conditions that affect benchmark comparability.
+- Never replace unavailable workload traces with independently
+  generated approximations unless explicitly authorized
+  by the scenario.
+- If essential common experimental conditions are missing,
+  return the literal null rather than generating an
+  incomparable benchmark.
+- If the algorithm requires unavailable information or
+  environmental capabilities, return the literal null
+  unless they can be provided without changing the
+  specified experimental conditions.
+- Missing core algorithmic logic must not be replaced
+  with an invented algorithm.
+- Do not generate diagnostic-only scripts, error-reporting
+  scripts, or scripts that merely describe missing information.
+- Any generated Python script must actually execute the
+  algorithm and measure its performance.
 
 ## Output Format
 

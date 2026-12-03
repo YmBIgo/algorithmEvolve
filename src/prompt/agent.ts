@@ -131,7 +131,13 @@ problems by applying the selected improvement principles.
 - Prefer methods that preserve or reduce the time and space complexity
   of the original algorithm.
 - Allow increases in computational complexity only when justified by
-  substantial expected benefits.`
+  substantial expected benefits.
+- Generate 5–10 materially distinct methods per problem-principle pair
+  where feasible.
+- Explore different algorithmic mechanisms rather than minor
+  variations of the same approach.
+- Prioritize methods with significant potential to improve the
+  target benchmark metrics.`
 
 // 参考 for GET_SOLUTION_PROMPT
 // [
