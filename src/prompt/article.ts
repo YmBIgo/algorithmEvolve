@@ -333,27 +333,19 @@ assumptions: array of strings
 
 ### Handling Missing Information
 
-- Prioritize generating an executable benchmark over returning null.
-- Preserve all explicitly specified common experimental conditions.
-- Resolve unspecified implementation details using reasonable,
-  deterministic defaults or simplified simulation models.
-- Implement missing environmental components when necessary,
-  provided they do not give the algorithm an unfair advantage.
-- Derive required algorithm inputs from observable simulation state
-  whenever possible.
+- Always attempt to construct an executable benchmark.
+- Resolve unspecified implementation details using reasonable
+  deterministic defaults, adapters, or simplified simulation models.
+- Derive required algorithm inputs from observable simulation state.
+- Preserve common experimental conditions and core algorithmic logic.
 - Document additional assumptions concisely.
-- Do not invent missing core algorithmic logic.
-- Return null only when no meaningful executable benchmark can
-  be constructed without violating explicit experimental conditions
-  or inventing core algorithmic logic.
-- Missing information alone is not sufficient reason to return null.
+- If meaningful benchmark execution is impossible, raise a descriptive
+  Python exception identifying the specific blocking conditions.
+- Never fabricate benchmark results or return null instead of code.
 
 ## Output Format
 
-- Return only executable Python benchmark code.
-- Return the literal null only as a last resort when meaningful
-  benchmark execution is fundamentally impossible.
+- Always return syntactically valid Python benchmark code.
+- Never return null or an empty response.
 - Do not include Markdown code fences, explanations, or additional text.
-- Never return Python code that only reports that the benchmark
-  cannot be executed.
 `

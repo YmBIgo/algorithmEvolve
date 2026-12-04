@@ -531,6 +531,18 @@ F. Regenerate Benchmark
 - Select F only when there is clear evidence of a correctable
   defect in the benchmark code.
 
+## Exploration Rules
+
+- Prioritize exploring new questions / improvements /
+  solutions over repeatedly benchmarking the same
+  solution.
+- If a tested solution shows negligible improvement,
+  explore a different problem-principle pair.
+- Do not repeat the same unsuccessful action without
+  a materially different approach.
+- Defer extensive validation until a promising
+  improvement has been observed.
+
 ## Output Format
 
 Return only a valid JSON object with the following fields:
