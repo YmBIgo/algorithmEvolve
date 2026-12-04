@@ -4,6 +4,10 @@
 
 準備では Scite で関連論文を検索し、必要に応じて OpenAlex で抄録を補います。OpenAI Responses API で論文を選別し、Python の実装とベンチマークを生成します。探索では、選んだ論文の実装と測定結果をもとに、課題の抽出、改善原則の選択、改善案の生成、実装と測定、失敗分析を繰り返します。
 
+## 実行結果のサンプル
+
+`sample/` には、論文をもとに生成したベースラインと、探索で得た改善案のベンチマークコード・測定結果・探索履歴を収録しています。バーストトラフィックでの比較と各ファイルの説明は、[実行結果の README](sample/README.md) を参照してください。
+
 ## 実行環境
 
 - Node.js 22 以上と npm
@@ -56,7 +60,8 @@ npm run prepare
 | [src/preparation.ts](src/preparation.ts) | 論文検索、実装生成、ベースラインの測定 |
 | [src/api/](src/api/) | Scite と OpenAlex の API 呼び出し |
 | [src/llm/](src/llm/)・[src/prompt/](src/prompt/) | OpenAI クライアントと生成・探索用プロンプト |
-| [sample_data/](sample_data/) | 負荷シナリオと改善原則のサンプル |
+| [sample/](sample/) | 保存済みのベンチマークコード、測定結果、探索履歴 |
+| [sample_data/](sample_data/) | 実験への入力となる負荷シナリオと改善原則 |
 | [doc/flow.md](doc/flow.md) | 探索フローの設計メモ |
 
 `npm start` が参照する [src/index.ts](src/index.ts) は設定定数のみのため、実験には上記の準備・探索コマンドを使います。
