@@ -5,8 +5,8 @@ import { GET_BENCHMARK_FROM_CODE_PROMPT, GET_SAMPLE_CODE_FROM_ARTICLE_PROMPT } f
 import { tryReadFile, tryWriteFile } from "./utils/files.js";
 import { runPython } from "./utils/process.js";
 
-const VALID_ACTIONS = ["A", "B", "C", "D", "E", "F", "G"];
-const MAX_DEPTH = 20;
+const VALID_ACTIONS = ["A", "B", "C", "D", "E", "F"];
+const MAX_DEPTH = 30;
 const MAX_TOKEN = 100000;
 
 interface BenchmarkMetrics {
@@ -205,36 +205,50 @@ Failures:\n${currentFailures.join("\n")}`;
       if (!item.name || !item.solution || !item.expectedBenefit || !item.tradeoffs || !item.improvement || !item.problem) {
         return { index, score: -Infinity };
       }
-      const {
-        benchmarkString: bsD,
-      } = await choiceD(
+        try {
+        const candidateTitle = item.name;
+
+        const candidateText =
+          "## solution\n" + item.solution +
+          "\n## benefits\n" + item.expectedBenefit +
+          "\n## tradeoffs\n" + item.tradeoffs;
+        const {
+            benchmarkString: bsD,
+        } = await choiceD(
         history,
         agentFilePath,
         depth,
         reason,
         instruction,
-        abstractTitle,
-        abstractText,
-        doiText,
+        candidateTitle,
+        candidateText,
+        "not provided, since it is AI generated new algorithm...",
         currentFailures,
         pythonBenchmark,
         benchmarkString,
         benchmarkStringOriginal ?? "",
         pythonCode,
         currentQuestions,
-        currentQuestion,
+        item.problem,
         index + 1
-      );
-      const matricsJson = JSON.parse(bsD);
-      const score = evaluateMatrics(matricsJson);
-      console.log(`Score for index ${index}: ${score}`);
-      return { index, score };
+        );
+        const matricsJson = JSON.parse(bsD);
+        const score = evaluateMatrics(matricsJson);
+        console.log(`Score for index ${index}: ${score}`);
+        return { index, score };
+      } catch (error) {
+        console.error(`Error processing item at index ${index}:`, error);
+        return { index, score: -Infinity };
+      }
     }));
     for (const { index, score } of scoreResults) {
       if (score > maxScore) {
         maxScore = score;
         maxIndex = index;
       }
+    }
+    if (maxIndex === -1) {
+      throw new Error("No valid solution candidates");
     }
     const resultIndex = maxIndex;
     console.log(`Selected solution index: ${resultIndex} : ${q3Response[resultIndex].name} with score: ${maxScore}`);
@@ -395,7 +409,7 @@ failures: ${currentFailures.join("\n")}`;
     };
   }
   currentQuestions = currentQuestions.filter((q) => q !== currentQuestion);
-  history.push(`Agent > Benchmark Result for ${abstractTitle}: ${benchmarkString}`);
+  if (!noNeedToSave) history.push(`Agent > Benchmark Result for ${abstractTitle}: ${benchmarkString}`);
   return {
     pythonCode: pythonCode,
     pythonBenchmark: pythonBenchmark,
@@ -520,128 +534,6 @@ failures: ${currentFailures.join("\n")}`;
     currentFailures,
     benchmarkString,
     pythonBenchmark,
-  };
-}
-
-async function choiceG(
-  history: string[],
-  agentFilePath: string,
-  depth: number,
-  reason: string,
-  instruction: string,
-  solutionCandidates: any[],
-  currentFailures: any[],
-  currentQuestion: string,
-  currentImprovement: any,
-  currentImprovements: any[],
-  abstractTitle: string,
-  abstractText: string,
-  doiText: string,
-  targetTechlonogy: string,
-  pythonBenchmark: any,
-  benchmarkString: any,
-  benchmarkStringOriginal: any,
-  pythonCode: any,
-  currentQuestions: any[],
-) {
-  // Handle unexplored solutions
-  console.log("Selected G : Get Solution");
-//   const q7Prompt = `Reason: ${reason}
-// Instruction: ${instruction}
-// solution candidates: ${JSON.stringify(solutionCandidates)}`;
-//   const q3_2ResponseString = await openAIClient.getResponse(q7Prompt, SELECT_SOLUTION_PROMPT(targetTechlonogy), false);
-//   const _resultIndex = parseInt(q3_2ResponseString);
-//   const resultIndex = isNaN(_resultIndex) ? -1 : _resultIndex;
-    const q3Response = solutionCandidates;
-    if (!Array.isArray(q3Response) || q3Response.length === 0) {
-      throw new Error("Invalid Q3 response");
-    }
-    let maxIndex = -1;
-    let maxScore = -100;
-    const scoreResults = await Promise.all(q3Response.map(async(item: any, index: number) => {
-      if (!item.name || !item.solution || !item.expectedBenefit || !item.tradeoffs || !item.improvement || !item.problem) {
-        return { index, score: -Infinity };
-      }
-      const {
-        benchmarkString: bsD,
-      } = await choiceD(
-        history,
-        agentFilePath,
-        depth,
-        reason,
-        instruction,
-        abstractTitle,
-        abstractText,
-        doiText,
-        currentFailures,
-        pythonBenchmark,
-        benchmarkString,
-        benchmarkStringOriginal ?? "",
-        pythonCode,
-        currentQuestions,
-        currentQuestion,
-        index + 1
-      );
-      const matricsJson = JSON.parse(bsD);
-      const score = evaluateMatrics(matricsJson);
-      console.log(`Score for index ${index}: ${score}`);
-      return { index, score };
-    }));
-    for (const { index, score } of scoreResults) {
-      if (score > maxScore) {
-        maxScore = score;
-        maxIndex = index;
-      }
-    }
-    const resultIndex = maxIndex;
-    console.log(`Selected solution index: ${resultIndex} : ${q3Response[resultIndex].name} with score: ${maxScore}`);
-
-  const currentSolution = JSON.parse(JSON.stringify(solutionCandidates[resultIndex]));
-  history.push(`Agent > Added new Solution: ${JSON.stringify(currentSolution)}`);
-  abstractTitle = currentSolution.name;
-  abstractText = "## solution\n" + currentSolution.solution + "\n## benefits\n" + currentSolution.expectedBenefit + "\n## tradeoffs\n" + currentSolution.tradeoffs;
-  currentImprovement = currentSolution.improvement;
-  currentImprovements = currentImprovements.filter((q) => q.problem !== currentQuestion);
-  currentQuestion = currentSolution.problem;
-  doiText = "not provided, since it is AI generated new algorithm...";
-  await fs.mkdir(`${agentFilePath}/${depth}`, { recursive: true });
-  await tryWriteFile(`${agentFilePath}/${depth}/solution.json`, JSON.stringify(currentSolution));
-  solutionCandidates = solutionCandidates
-    .filter((_: any, index: number) => index !== resultIndex);
-  // filter failure
-  if (currentFailures.length === 0) {
-    console.log("No current failures to filter.");
-    return {
-      history,
-      abstractText,
-      abstractTitle,
-      doiText,
-      currentImprovement,
-      currentImprovements,
-      currentQuestion,
-      solutionCandidates,
-      currentFailures
-    }; // Skip failure filtering if there are no current failures
-  }
-  const q3_failiurePrompt = `solution: ${JSON.stringify(currentSolution)}
-failures: ${currentFailures.join("\n")}`;
-  const q3_failureResponseString = await openAIClient.getResponse(q3_failiurePrompt, FAIL_ANALYSIS_FILTER_PROMPT(targetTechlonogy), false);
-  const applicableFailures = JSON.parse(q3_failureResponseString);
-  const failureIndex = applicableFailures.map((f: any) => f.failureIndex);
-  // unique applicable failures
-  const uniqueFailureIndex = Array.from(new Set(failureIndex));
-  // remove applicable failures from currentFailures
-  currentFailures = currentFailures.filter((_, index) => !uniqueFailureIndex.includes(index));
-  return {
-    history,
-    abstractText,
-    abstractTitle,
-    doiText,
-    currentImprovement,
-    currentImprovements,
-    currentQuestion,
-    solutionCandidates,
-    currentFailures
   };
 }
 
@@ -885,48 +777,6 @@ ${item.tradeoffs}`).join("\n")}
         currentFailures = cf6;
         benchmarkString = bs6;
         pythonBenchmark = pb6;
-        break;
-      case "G":
-        const {
-          history: h7,
-          abstractText:at7,
-          abstractTitle: ati7,
-          doiText: doi7,
-          currentImprovement: ci7,
-          currentImprovements: cis7,
-          currentQuestion: cq7,
-          solutionCandidates: sc7,
-          currentFailures: cf7
-        } = await choiceG(
-          history,
-          agentFilePath,
-          depth,
-          reason,
-          instruction,
-          solutionCandidates,
-          currentFailures,
-          currentQuestion,
-          currentImprovement,
-          currentImprovements,
-          abstractTitle,
-          abstractText,
-          doiText,
-          targetTechlonogy,
-          pythonBenchmark,
-          benchmarkString,
-          benchmarkStringOriginal ?? "",
-          pythonCode,
-          currentQuestions,
-        );
-        history = h7;
-        abstractText = at7;
-        abstractTitle = ati7;
-        doiText = doi7;
-        currentImprovement = ci7;
-        currentImprovements = cis7;
-        currentQuestion = cq7;
-        solutionCandidates = sc7;
-        currentFailures = cf7;
         break;
       default:
         console.error(`Unhandled action: ${response1.action}`);
