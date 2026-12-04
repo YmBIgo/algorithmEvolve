@@ -215,7 +215,7 @@ Failures:\n${currentFailures.join("\n")}`;
         const {
             benchmarkString: bsD,
         } = await choiceD(
-        history,
+        [...history],
         agentFilePath,
         depth,
         reason,
@@ -364,20 +364,26 @@ Python benchmark: ${pythonBenchmark}
 scenario : ${benchmarkString}
 failures : ${currentFailures.join("\n")}`;
   let q4_2ResponseString = await openAIClient.getResponse(q4_2Prompt, GET_BENCHMARK_FROM_CODE_PROMPT(targetTechlonogy), false);
-  if (q4_2ResponseString === "null" && benchmarkStringOriginal && benchmarkString === benchmarkStringOriginal) {
-    q4_2ResponseString = benchmarkStringOriginal;
-  }
+//   if (q4_2ResponseString === "null" && benchmarkStringOriginal && benchmarkString === benchmarkStringOriginal) {
+//     q4_2ResponseString = benchmarkStringOriginal;
+//   }
   pythonBenchmark = q4_2ResponseString;
   if (!noNeedToSave) history.push(`Agent > Generated new benchmark: ${q4_2ResponseString}`);
   try {
     await tryWriteFile(`${pyfilePath}/benchmark.py`, q4_2ResponseString);
-    if (!q4_2ResponseString || q4_2ResponseString !== "null") {
+    if (
+      q4_2ResponseString &&
+      q4_2ResponseString.trim() !== "null"
+    ) {
       console.log("Executing benchmark... @ " + `${pyfilePath}/benchmark.py`)
       const r = await runPython(`${pyfilePath}/benchmark.py`);
       await fs.writeFile(`${pyfilePath}/result.json`, JSON.stringify(r), { flag: 'w' });
       benchmarkString = JSON.stringify(r);
     } else {
       console.warn("Benchmark response is null or empty.");
+      benchmarkString = JSON.stringify({
+        error: "Benchmark generation failed"
+      });
       history.push(`Agent > Benchmark response is null or empty.`);
     }
     if (currentFailures.length > 0) {
@@ -609,14 +615,6 @@ async function main(q: string, doi: string) {
 ## improvement: ${q.improvement}
 ## reason: ${q.reason}`).join("\n")}
 [currentImprovement]: ${currentImprovement}
-[not used solution candidates]:
-${solutionCandidates.map((item: any) => `# ${item.name}
-## solution
-${item.solution}
-## benefits
-${item.expectedBenefit}
-## tradeoffs
-${item.tradeoffs}`).join("\n")}
 [failures] : ${currentFailures.join("\n")}
 [History]\n\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}`
     const response1String = await openAIClient.getResponse(prompt, SINGLE_TREE_ORCHESTRATION_PROMPT(targetTechlonogy), false);
@@ -788,7 +786,8 @@ ${item.tradeoffs}`).join("\n")}
   await fs.mkdir(`${agentFilePath}/python`, { recursive: true });
   await fs.mkdir(`${agentFilePath}/benchmark`, { recursive: true });
   await tryWriteFile(`${agentFilePath}/python/sample.py`, pythonCode);
-  await tryWriteFile(`${agentFilePath}/benchmark/benchmark.py`, benchmarkString);
+  await tryWriteFile(`${agentFilePath}/benchmark/benchmark.py`, pythonBenchmark);
+  await tryWriteFile(`${agentFilePath}/benchmark/result.json`, benchmarkString);
 }
 
 const targetTechlonogy = "Round Robin, load balancing";

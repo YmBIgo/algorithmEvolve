@@ -168,8 +168,10 @@ The primary goal is to evaluate and compare algorithms under common experimental
   advantages.
 - Do not tune algorithm parameters using the evaluation workload
   unless parameter optimization is explicitly specified.
-- Never modify the benchmark to obtain more favorable results
-  for the provided algorithm.
+- Preserve all explicitly specified experimental conditions
+  and provided workload traces.
+- Resolve unspecified details using deterministic assumptions
+  that preserve benchmark comparability.
 - Treat past failures as guidance for avoiding implementation
   and evaluation mistakes, not as authorization to change
   experimental conditions or metric definitions.
@@ -331,33 +333,27 @@ assumptions: array of strings
 
 ### Handling Missing Information
 
-- Distinguish missing common experimental conditions from
-  missing algorithm-specific implementation details.
-- Missing algorithm-specific parameters and nonessential
-  integration details may be resolved using reasonable,
-  deterministic defaults.
-- Never invent, reconstruct, or substitute missing common
-  experimental conditions that affect benchmark comparability.
-- Never replace unavailable workload traces with independently
-  generated approximations unless explicitly authorized
-  by the scenario.
-- If essential common experimental conditions are missing,
-  return the literal null rather than generating an
-  incomparable benchmark.
-- If the algorithm requires unavailable information or
-  environmental capabilities, return the literal null
-  unless they can be provided without changing the
-  specified experimental conditions.
-- Missing core algorithmic logic must not be replaced
-  with an invented algorithm.
-- Do not generate diagnostic-only scripts, error-reporting
-  scripts, or scripts that merely describe missing information.
-- Any generated Python script must actually execute the
-  algorithm and measure its performance.
+- Prioritize generating an executable benchmark over returning null.
+- Preserve all explicitly specified common experimental conditions.
+- Resolve unspecified implementation details using reasonable,
+  deterministic defaults or simplified simulation models.
+- Implement missing environmental components when necessary,
+  provided they do not give the algorithm an unfair advantage.
+- Derive required algorithm inputs from observable simulation state
+  whenever possible.
+- Document additional assumptions concisely.
+- Do not invent missing core algorithmic logic.
+- Return null only when no meaningful executable benchmark can
+  be constructed without violating explicit experimental conditions
+  or inventing core algorithmic logic.
+- Missing information alone is not sufficient reason to return null.
 
 ## Output Format
 
-- Return only executable Python benchmark code or the literal \`null\`.
+- Return only executable Python benchmark code.
+- Return the literal null only as a last resort when meaningful
+  benchmark execution is fundamentally impossible.
 - Do not include Markdown code fences, explanations, or additional text.
-- Never return Python code that only reports that the benchmark cannot be executed.
+- Never return Python code that only reports that the benchmark
+  cannot be executed.
 `
