@@ -1,0 +1,33 @@
+{
+  "scenario": "high_load",
+  "metrics": {
+    "average_response_time": 23.650588935757195,
+    "p95_response_time": 44.214089931810776,
+    "p99_response_time": 46.298442821471724,
+    "average_waiting_time": 23.595324632092037,
+    "throughput": 54.24,
+    "completion_rate": 0.5356507999209954,
+    "algorithm_execution_time": 0.010165029
+  },
+  "request_counts": {
+    "total": 10126,
+    "completed": 5424,
+    "failed": 0,
+    "rejected": 0,
+    "dropped": 0,
+    "incomplete": 4702
+  },
+  "assumptions": [
+    "Poisson arrivals use exponential interarrival times and seed 42; workloads are independently uniform on 10 to 100 million instructions.",
+    "Priorities are independently uniform integers from 1 to 10; they do not affect this algorithm or the FIFO server queues.",
+    "Each server is a single nonpreemptive processor with an unlimited FIFO queue; service time is workload divided by server MIPS.",
+    "Server weights equal their static MIPS capacities; all servers start idle and remain healthy throughout the simulation.",
+    "A connection includes both queued and running work, from dispatch until completion; there are no failures, timeouts, or drops.",
+    "The observation window is 0 to 100 seconds; requests not completed by its end are incomplete and are excluded from response and waiting statistics.",
+    "Throughput is completions within the observation window divided by 100 seconds; completion rate is completions divided by arrivals.",
+    "Response time is arrival to completion; waiting time is arrival to service start; percentiles use the nearest-rank method.",
+    "At equal virtual timestamps, completions are processed before arrivals; other ties follow event insertion order.",
+    "Algorithm execution time is measured wall-clock time spent in the constructor, selections, and start and completion hooks, including timing-call overhead; it is separate from simulated time.",
+    "The supplied W-RRLC implementation is a best-effort approximation rather than a verified reproduction of the original algorithm."
+  ]
+}

@@ -1,0 +1,33 @@
+{
+    "scenario": "bursty_traffic",
+    "metrics": {
+        "average_response_time": 13.450749743101769,
+        "p95_response_time": 25.85948072700967,
+        "p99_response_time": 27.241668977284835,
+        "average_waiting_time": 13.395273799709038,
+        "throughput": 32.89,
+        "completion_rate": 1.0,
+        "algorithm_execution_time": 0.003971082
+    },
+    "request_counts": {
+        "total": 3289,
+        "completed": 3289,
+        "failed": 0,
+        "rejected": 0,
+        "dropped": 0,
+        "incomplete": 0
+    },
+    "assumptions": [
+        "Random seed 42; independent exponential interarrival times are generated within each specified rate interval.",
+        "Workload is continuous uniform in million instructions; service time is workload divided by server MIPS.",
+        "Each server has one non-preemptive FIFO worker and an unlimited waiting queue; request priorities are uniform integers from 1 to 10 but do not affect scheduling.",
+        "All servers remain healthy; static composite weights equal their MIPS and initial connection counts are zero.",
+        "A connection starts at assignment and includes queueing and service; it ends at completion.",
+        "Simulation runs from 0 through 100 seconds without a drain period; arrivals occur before 100 seconds and unfinished requests are incomplete.",
+        "Completions take precedence over arrivals at equal virtual times; no failures or drops are modeled, and a request is rejected if no server is available.",
+        "Response and waiting-time statistics include completed requests only; waiting time is from arrival to service start.",
+        "Percentiles use linear interpolation between adjacent sorted observations; throughput is completions divided by the 100-second observation period.",
+        "Algorithm execution time is the measured wall-clock sum of select and start/complete hook calls; it excludes initialization and does not advance virtual time.",
+        "The supplied W-RRLC implementation is an approximation, not a verified reproduction of the referenced algorithm."
+    ]
+}
