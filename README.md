@@ -22,8 +22,8 @@ npm run build
 
 target_dir='data/Round_Robin,_load_balancing'
 mkdir -p "$target_dir/test_sample" "$target_dir/improvement_candidates"
-cp sample/test_sample/*.json "$target_dir/test_sample/"
-cp sample/improvement_candidates/principles_flat.json "$target_dir/improvement_candidates/"
+cp sample_data/test_sample/*.json "$target_dir/test_sample/"
+cp sample_data/improvement_candidates/principles_flat.json "$target_dir/improvement_candidates/"
 ```
 
 npm のライフサイクルフックと論文検索コマンドが同じ `prepare` という名前なので、依存関係のインストール時は `--ignore-scripts` を指定します。`data/` とビルド先の `dist/` は Git の管理対象外です。
@@ -56,7 +56,7 @@ npm run prepare
 | [src/preparation.ts](src/preparation.ts) | 論文検索、実装生成、ベースラインの測定 |
 | [src/api/](src/api/) | Scite と OpenAlex の API 呼び出し |
 | [src/llm/](src/llm/)・[src/prompt/](src/prompt/) | OpenAI クライアントと生成・探索用プロンプト |
-| [sample/](sample/) | 負荷シナリオと改善原則のサンプル |
+| [sample_data/](sample_data/) | 負荷シナリオと改善原則のサンプル |
 | [doc/flow.md](doc/flow.md) | 探索フローの設計メモ |
 
 `npm start` が参照する [src/index.ts](src/index.ts) は設定定数のみのため、実験には上記の準備・探索コマンドを使います。
