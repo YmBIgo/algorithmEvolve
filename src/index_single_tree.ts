@@ -193,7 +193,15 @@ Improvements:\n${currentImprovements.map((q) => `## problem: ${q.problem}
 ## reason: ${q.reason}`).join("\n")}
 History:\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}
 Failures:\n${currentFailures.join("\n")}`;
-  const q3ResponseString = await openAIClient.getResponse(q3Prompt, GET_SOLUTION_PROMPT(targetTechlonogy), false);
+  // special care to generate valid and high-quality solutions
+  const q3ResponseString = await openAIClient.getResponse(
+    q3Prompt,
+    GET_SOLUTION_PROMPT(targetTechlonogy),
+    false,
+    1,
+    "gpt-6.2-astra",
+    "high"
+  );
   try {
     const q3Response = JSON.parse(q3ResponseString);
     if (!Array.isArray(q3Response) || q3Response.length === 0) {
@@ -213,6 +221,7 @@ Failures:\n${currentFailures.join("\n")}`;
           "\n## benefits\n" + item.expectedBenefit +
           "\n## tradeoffs\n" + item.tradeoffs;
         const {
+            evaluationScore: evD,
             benchmarkString: bsD,
         } = await choiceD(
         [...history],
@@ -232,6 +241,7 @@ Failures:\n${currentFailures.join("\n")}`;
         item.problem,
         index + 1
         );
+        history.push(`Agent > Evaluation score for ${candidateTitle} is ${evD}(-Infinity if failed, 100 if perfect)`)
         const matricsJson = JSON.parse(bsD);
         const score = evaluateMatrics(matricsJson);
         console.log(`Score for index ${index}: ${score}`);
@@ -248,7 +258,7 @@ Failures:\n${currentFailures.join("\n")}`;
       }
     }
     if (maxIndex === -1) {
-      throw new Error("No valid solution candidates");
+      throw new Error("No valid solution candidates. All candidates evaluation score is -Infinity.");
     }
     const resultIndex = maxIndex;
     console.log(`Selected solution index: ${resultIndex} : ${q3Response[resultIndex].name} with score: ${maxScore}`);
@@ -355,6 +365,7 @@ failures : ${currentFailures.join("\n")}`;
       benchmarkString: benchmarkString,
       currentFailures: currentFailures,
       currentQuestions: currentQuestions,
+      evaluationScore: -Infinity
     };
   }
   const q4_2Prompt = `Reason: ${reason}
@@ -368,6 +379,7 @@ failures : ${currentFailures.join("\n")}`;
 //     q4_2ResponseString = benchmarkStringOriginal;
 //   }
   pythonBenchmark = q4_2ResponseString;
+  let evaluationScore = -Infinity;
   if (!noNeedToSave) history.push(`Agent > Generated new benchmark: ${q4_2ResponseString}`);
   try {
     await tryWriteFile(`${pyfilePath}/benchmark.py`, q4_2ResponseString);
@@ -379,6 +391,8 @@ failures : ${currentFailures.join("\n")}`;
       const r = await runPython(`${pyfilePath}/benchmark.py`);
       await fs.writeFile(`${pyfilePath}/result.json`, JSON.stringify(r), { flag: 'w' });
       benchmarkString = JSON.stringify(r);
+      evaluationScore = evaluateMatrics(r as any);
+      console.log(`Evaluation score for ${abstractTitle} is ${evaluationScore} (-Infinity if failed, 100 if perfect)`);
     } else {
       console.warn("Benchmark response is null or empty.");
       benchmarkString = JSON.stringify({
@@ -412,6 +426,7 @@ failures: ${currentFailures.join("\n")}`;
       benchmarkString: benchmarkString,
       currentFailures: currentFailures,
       currentQuestions: currentQuestions,
+      evaluationScore: -Infinity
     };
   }
   currentQuestions = currentQuestions.filter((q) => q !== currentQuestion);
@@ -423,6 +438,7 @@ failures: ${currentFailures.join("\n")}`;
     benchmarkString: benchmarkString,
     currentFailures: currentFailures,
     currentQuestions: currentQuestions,
+    evaluationScore: evaluationScore,
   };
 }
 
@@ -705,7 +721,8 @@ async function main(q: string, doi: string) {
           history: h4,
           benchmarkString: bs4,
           currentFailures: cf4,
-          currentQuestions: cq4
+          currentQuestions: cq4,
+          evaluationScore: ev4
         } = await choiceD(
           history,
           agentFilePath,
@@ -729,6 +746,7 @@ async function main(q: string, doi: string) {
         benchmarkString = bs4;
         currentFailures = cf4;
         currentQuestions = cq4;
+        history.push(`Agent > Evaluation score for ${abstractTitle} is ${ev4}(-Infinity if failed, 100 if perfect)`);
         break;
       case "E":
         const {
@@ -780,6 +798,7 @@ async function main(q: string, doi: string) {
         console.error(`Unhandled action: ${response1.action}`);
         return;
     }
+    await tryWriteFile(`${agentFilePath}/${depth}/history.json`, JSON.stringify(history, null, 2));
     depth++;
   }
   await tryWriteFile(`${agentFilePath}/history.json`, JSON.stringify(history, null, 2));
