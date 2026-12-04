@@ -1,13 +1,13 @@
 import fs from "fs/promises";
 import { openAIClient } from "./llm/openai.js";
-import { FAIL_ANALYSIS_FILTER_PROMPT, FAIL_ANALYSIS_PROMPT, GET_IMPROVEMENT_PROMPT, GET_PROBLEM_PROMPT, GET_SOLUTION_PROMPT, SELECT_SOLUTION_PROMPT, SINGLE_ORCHESTRATION_PROMPT } from "./prompt/agent.js";
+import { FAIL_ANALYSIS_FILTER_PROMPT, FAIL_ANALYSIS_PROMPT, GET_IMPROVEMENT_PROMPT, GET_PROBLEM_PROMPT, GET_SOLUTION_PROMPT, SINGLE_TREE_ORCHESTRATION_PROMPT } from "./prompt/agent.js";
 import { GET_BENCHMARK_FROM_CODE_PROMPT, GET_SAMPLE_CODE_FROM_ARTICLE_PROMPT } from "./prompt/article.js";
 import { tryReadFile, tryWriteFile } from "./utils/files.js";
 import { runPython } from "./utils/process.js";
 
 const VALID_ACTIONS = ["A", "B", "C", "D", "E", "F", "G"];
 const MAX_DEPTH = 20;
-const MAX_TOKEN = 100000; // old data would be removed
+const MAX_TOKEN = 100000;
 
 interface BenchmarkMetrics {
     average_response_time: number | null;
@@ -75,7 +75,7 @@ function evaluateMatrics(result: BenchmarkResult): number {
 function getLessThanMaxTokenHistory(history: string[], maxTokens: number): any[] {
   let tokenCount = 0;
   const result: string[] = [];
-  const filteredHistory = history.filter(h => h && h.trim().length < MAX_TOKEN/3);
+  const filteredHistory = history.filter(h => h && h.trim().length < MAX_TOKEN/5);
   for (let i = filteredHistory.length - 1; i >= 0; i--) {
     const tokens = filteredHistory?.[i]?.split(/\s+/).length ?? 0;
     if (tokens === 0) continue;
@@ -727,7 +727,7 @@ ${item.expectedBenefit}
 ${item.tradeoffs}`).join("\n")}
 [failures] : ${currentFailures.join("\n")}
 [History]\n\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}`
-    const response1String = await openAIClient.getResponse(prompt, SINGLE_ORCHESTRATION_PROMPT(targetTechlonogy), false);
+    const response1String = await openAIClient.getResponse(prompt, SINGLE_TREE_ORCHESTRATION_PROMPT(targetTechlonogy), false);
     const response1 = JSON.parse(response1String);
     if (!response1 || !response1.action || !VALID_ACTIONS.includes(response1.action)) {
       console.error(`Invalid response: ${response1String}`);
