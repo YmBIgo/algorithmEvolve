@@ -498,7 +498,8 @@ async function choiceF(
   pythonBenchmark: string,
   benchmarkString: string,
   targetTechlonogy: string,
-  currentFailures: string[]
+  currentFailures: string[],
+  abstractTitle: string,
 ) {
   // Handle action E
   console.log("Selected F : Generate new benchmark")
@@ -518,6 +519,9 @@ failures : ${currentFailures.join("\n")}`;
       const r = await runPython(`${agentFilePath}/${depth}/benchmark.py`);
       await fs.writeFile(`${agentFilePath}/${depth}/result.json`, JSON.stringify(r), { flag: 'w' });
       benchmarkString = JSON.stringify(r);
+      const evaluationScore = evaluateMatrics(r as any);
+      console.log(`Evaluation score for ${abstractTitle} is ${evaluationScore} (-Infinity if failed, 100 if perfect)`);
+      history.push(`Agent > Evaluation score for ${abstractTitle} is ${evaluationScore} (-Infinity if failed, 100 if perfect)`);
     }
     history.push(`Agent > Generated new benchmark result: ${q6ResponseString}`);
     if (currentFailures.length === 0) {
@@ -787,7 +791,8 @@ async function main(q: string, doi: string) {
           pythonBenchmark,
           benchmarkString,
           targetTechlonogy,
-          currentFailures
+          currentFailures,
+          abstractTitle
         );
         history = h6;
         currentFailures = cf6;
