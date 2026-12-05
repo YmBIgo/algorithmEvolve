@@ -1,0 +1,176 @@
+{
+  "id": "10.1155/2016/3896065",
+  "doi": "10.1155/2016/3896065",
+  "title": "<strong class=\"highlight\">Load</strong> <strong class=\"highlight\">Balancing</strong> in Cloud Computing Environment Using Improved Weighted <strong class=\"highlight\">Round</strong> <strong class=\"highlight\">Robin</strong> Algorithm for Nonpreemptive Dependent Tasks",
+  "slug": "load-balancing-in-cloud-computing-8XQy8x",
+  "authors": [
+    {
+      "authorName": "D. Chitra Devi",
+      "authorSlug": "d-chitra-devi-QeJl6ew",
+      "authorSequenceNumber": 1,
+      "affiliation": "Anna University, Chennai",
+      "affiliationSlug": "anna-university-chennai-kZna",
+      "affiliations": [
+        "Anna University, Chennai"
+      ],
+      "affiliationSlugs": [
+        "anna-university-chennai-kZna"
+      ]
+    },
+    {
+      "authorName": "V. Rhymend Uthariaraj",
+      "authorSlug": "v-rhymend-uthariaraj-g1Aamn",
+      "authorSequenceNumber": 2,
+      "affiliation": "Anna University, Chennai",
+      "affiliationSlug": "anna-university-chennai-kZna",
+      "affiliations": [
+        "Anna University, Chennai"
+      ],
+      "affiliationSlugs": [
+        "anna-university-chennai-kZna"
+      ]
+    }
+  ],
+  "journal": "The Scientific World Journal",
+  "shortJournal": "The Scientific World Journal",
+  "publisher": "Wiley",
+  "memberId": 311,
+  "abstract": "Hence, <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong> becomes a critical task leading to a poor system performance and maintaining stability. Thus, it becomes imperative to develop an algorithm which can improve the system performance by <strong class=\"highlight\">balancing</strong> the work <strong class=\"highlight\">load</strong> among virtual machines. There are various <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong> algorithms available, such as <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>, weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>, dynamic <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong>, Equally Spread Current Execution (ESCE) Algorithm, First Come First Serve, Ant Colony algorithm, and Throttled algorithm. The two most frequently used scheduling principles in a nonpreemptive system are <strong class=\"highlight\">round</strong> <strong class=\"highlight\">Robin</strong> and weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> policies. Improved weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> is the proposed algorithm. Existing algorithms are implemented for comparative analysis.\n\nThe <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> algorithm allocates task to the next VM in the queue irrespective of the <strong class=\"highlight\">load</strong> on that VM. The <strong class=\"highlight\">Round</strong> <strong class=\"highlight\">Robin</strong> policy does not consider the resource capabilities, priority, and the length of the tasks. The data center broker has the important components to schedule and <strong class=\"highlight\">load</strong>-<strong class=\"highlight\">balance</strong> the jobs effectively, whereas the algorithms of these components vary according to the <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>, weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>, and the improved weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong>.\n\nDynamic scheduling in IWRR <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancer</strong> is achieved by Initialization, mapping (scheduling), <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balance</strong>, and execution as explained in Algorithm 1 . The following is the order of highest to lowest performance of the algorithms in the provided homogenous jobs on heterogeneous environment:\n\n(a) improved weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> with job length, (b) weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>, and (c) <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>.\n\nFigures 4 and 5 proved that the IWRR by job length delivers a faster completion time than the other 2 <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong> algorithms (RR and WRR) in the heterogeneous resources (VMs) and homogenous jobs. The following is the order of highest to lowest performance of the algorithms in the provided heterogeneous environment:\n\n(a) improved weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> with job length, (b) weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>, (c) <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>.\n\nFigures 11 and 12 proved that the improved weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> by job length delivers a faster completion time than the other two <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong> algorithms (RR and WRR) in the heterogeneous resources (VMs) and heterogeneous jobs.",
+  "year": 2016,
+  "date": "2016-01-01",
+  "lastUpdate": 1787196089,
+  "volume": "2016",
+  "issue": null,
+  "page": "1-14",
+  "tally": {
+    "total": 41,
+    "supporting": 0,
+    "contradicting": 0,
+    "mentioning": 40,
+    "unclassified": 1,
+    "doi": null,
+    "citingPublications": 208
+  },
+  "issns": [
+    "2356-6140",
+    "1537-744X"
+  ],
+  "editorialNotices": [],
+  "normalizedTypes": [
+    "article"
+  ],
+  "isOa": true,
+  "oaStatus": "gold",
+  "meshTypes": [],
+  "relevancyScore": 25.779905,
+  "citations": [
+    {
+      "id": 1414403008,
+      "source": "10.1155/2016/3896065",
+      "target": "10.1016/j.asoc.2013.01.025",
+      "negative": 0.00042815484339371325,
+      "positive": 0.000470015307655558,
+      "neutral": 1,
+      "section": "related work",
+      "expertClassification": null,
+      "type": "mentioning",
+      "typeConfidence": 1,
+      "snippet": "",
+      "lang": "en",
+      "langConfidence": 0.949999988079071,
+      "refLocation": "b1/2",
+      "memberId": null,
+      "selfCites": [],
+      "snippetHidden": true
+    },
+    {
+      "id": 1414403003,
+      "source": "10.1155/2016/3896065",
+      "target": "10.1016/j.asoc.2013.01.025",
+      "negative": 0.0006532708648592234,
+      "positive": 0.0005695903091691434,
+      "neutral": 1,
+      "section": "introduction",
+      "expertClassification": null,
+      "type": "mentioning",
+      "typeConfidence": 1,
+      "snippet": "",
+      "lang": "en",
+      "langConfidence": 0.8799999952316284,
+      "refLocation": "b1/1",
+      "memberId": null,
+      "selfCites": [],
+      "snippetHidden": true
+    },
+    {
+      "id": 1414403022,
+      "source": "10.1155/2016/3896065",
+      "target": "10.1016/j.advengsoft.2011.03.007",
+      "negative": 0.001434751460328698,
+      "positive": 0.008945757523179054,
+      "neutral": 1,
+      "section": "related work",
+      "expertClassification": null,
+      "type": "mentioning",
+      "typeConfidence": 1,
+      "snippet": "",
+      "lang": "en",
+      "langConfidence": 0.9700000286102295,
+      "refLocation": "b15/1",
+      "memberId": null,
+      "selfCites": [],
+      "snippetHidden": true
+    },
+    {
+      "id": 1414403024,
+      "source": "10.1155/2016/3896065",
+      "target": "10.1016/j.protcy.2012.05.128",
+      "negative": 0.001514727808535099,
+      "positive": 0.009550321847200394,
+      "neutral": 1,
+      "section": "related work",
+      "expertClassification": null,
+      "type": "mentioning",
+      "typeConfidence": 1,
+      "snippet": "",
+      "lang": "en",
+      "langConfidence": 0.9800000190734863,
+      "refLocation": "b18/1",
+      "memberId": null,
+      "selfCites": [],
+      "snippetHidden": true
+    },
+    {
+      "id": 1414403009,
+      "source": "10.1155/2016/3896065",
+      "target": "10.1109/tc.2013.122",
+      "negative": 0.0005150405690073967,
+      "positive": 0.0006051972159184515,
+      "neutral": 1,
+      "section": "related work",
+      "expertClassification": null,
+      "type": "mentioning",
+      "typeConfidence": 1,
+      "snippet": "",
+      "lang": "en",
+      "langConfidence": 0.9100000262260437,
+      "refLocation": "b2/1",
+      "memberId": null,
+      "selfCites": [],
+      "snippetHidden": true
+    }
+  ],
+  "fulltextExcerpts": [
+    "Hence, <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong> becomes a critical task leading to a poor system performance and maintaining stability. Thus, it becomes imperative to develop an algorithm which can improve the system performance by <strong class=\"highlight\">balancing</strong> the work <strong class=\"highlight\">load</strong> among virtual machines. There are various <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong> algorithms available, such as <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>, weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>, dynamic <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong>, Equally Spread Current Execution (ESCE) Algorithm, First Come First Serve, Ant Colony algorithm, and Throttled algorithm.",
+    "The two most frequently used scheduling principles in a nonpreemptive system are <strong class=\"highlight\">round</strong> <strong class=\"highlight\">Robin</strong> and weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> policies. Improved weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> is the proposed algorithm. Existing algorithms are implemented for comparative analysis.\n\nThe <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> algorithm allocates task to the next VM in the queue irrespective of the <strong class=\"highlight\">load</strong> on that VM. The <strong class=\"highlight\">Round</strong> <strong class=\"highlight\">Robin</strong> policy does not consider the resource capabilities, priority, and the length of the tasks.",
+    "The data center broker has the important components to schedule and <strong class=\"highlight\">load</strong>-<strong class=\"highlight\">balance</strong> the jobs effectively, whereas the algorithms of these components vary according to the <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>, weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>, and the improved weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong>.\n\nDynamic scheduling in IWRR <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancer</strong> is achieved by Initialization, mapping (scheduling), <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balance</strong>, and execution as explained in Algorithm 1 .",
+    "The following is the order of highest to lowest performance of the algorithms in the provided homogenous jobs on heterogeneous environment:\n\n(a) improved weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> with job length, (b) weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>, and (c) <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>.\n\nFigures 4 and 5 proved that the IWRR by job length delivers a faster completion time than the other 2 <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong> algorithms (RR and WRR) in the heterogeneous resources (VMs) and homogenous jobs.",
+    "The following is the order of highest to lowest performance of the algorithms in the provided heterogeneous environment:\n\n(a) improved weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> with job length, (b) weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>, (c) <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>.\n\nFigures 11 and 12 proved that the improved weighted <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> by job length delivers a faster completion time than the other two <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong> algorithms (RR and WRR) in the heterogeneous resources (VMs) and heterogeneous jobs."
+  ],
+  "highlightedFields": [
+    "fulltextExcerpts",
+    "abstract",
+    "citations.snippet",
+    "title"
+  ]
+}

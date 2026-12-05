@@ -1,0 +1,70 @@
+{
+  "id": "10.1109/icaace61206.2024.10549453",
+  "doi": "10.1109/icaace61206.2024.10549453",
+  "title": "Server <strong class=\"highlight\">Load</strong> <strong class=\"highlight\">Balancing</strong> Scheme Based on Weighted-<strong class=\"highlight\">Round</strong> <strong class=\"highlight\">Robin</strong> Combined with Least Connections Algorithm in SDN",
+  "slug": "server-load-balancing-scheme-based-A34A4AVj",
+  "authors": [
+    {
+      "authorName": "Yue Zhou",
+      "authorSlug": "yue-zhou-WGKwbN",
+      "authorSequenceNumber": 1,
+      "affiliation": "La Consolacion University Philippines",
+      "affiliationSlug": "la-consolacion-university-philippines-VeMW",
+      "affiliations": [
+        "La Consolacion University Philippines",
+        "Anhui Industry Polytechnic"
+      ],
+      "affiliationSlugs": [
+        "la-consolacion-university-philippines-VeMW",
+        "anhui-industry-polytechnic-xz0kb"
+      ]
+    },
+    {
+      "authorName": "Chunyou Liu",
+      "authorSlug": "chunyou-liu-RVVZAPp",
+      "authorSequenceNumber": 2,
+      "affiliation": "Anhui Industry Polytechnic",
+      "affiliationSlug": "anhui-industry-polytechnic-xz0kb",
+      "affiliations": [
+        "Anhui Industry Polytechnic"
+      ],
+      "affiliationSlugs": [
+        "anhui-industry-polytechnic-xz0kb"
+      ]
+    }
+  ],
+  "journal": "",
+  "shortJournal": "",
+  "publisher": "IEEE",
+  "memberId": 263,
+  "abstract": "Load balancing mechanisms in data center networks are crucial technologies that impact the overall performance of the network, especially under high loads, determining the optimal functioning of servers and links. Traditional server load balancing techniques often rely on the server's operating system for implementation, and the load balancing algorithms tend to be relatively simplistic and fixed. In the context of SDN network architecture, with its layered and programmable characteristics, network engineers have more possibilities for optimization solutions. This article begins by analyzing the current state of load balancing techniques in SDN networks, with a specific focus on algorithms related to server load balancing. It then proposes a Weighted-Round Robin combined with Least Connections (W-RRLC) that combines the Round-robin algorithm with the Least connections algorithm and introduces a weighted index. Finally, simulation is conducted on the Mininet network platform, comparing it with traditional round-robin and least connections algorithms to validate its advantages in load distribution.",
+  "year": 2024,
+  "date": "2024-03-01",
+  "lastUpdate": 1730344665,
+  "volume": null,
+  "issue": null,
+  "page": "1008-1012",
+  "tally": {
+    "total": 0,
+    "supporting": 0,
+    "contradicting": 0,
+    "mentioning": 0,
+    "unclassified": 0,
+    "doi": null,
+    "citingPublications": 6
+  },
+  "issns": [],
+  "editorialNotices": [],
+  "normalizedTypes": [
+    "other"
+  ],
+  "isOa": false,
+  "oaStatus": "closed",
+  "meshTypes": [],
+  "relevancyScore": 25.598488,
+  "citations": [],
+  "fulltextExcerpts": [],
+  "highlightedFields": [
+    "title"
+  ]
+}
