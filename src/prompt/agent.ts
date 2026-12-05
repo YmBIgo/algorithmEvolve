@@ -44,6 +44,10 @@ principles.
 - An improvement principle may be paired with multiple problems.
 - Consider both conventional and unconventional combinations.
 - Prioritize technical relevance, potential effectiveness, and feasibility.
+- Select only pairs that can be applied within the original
+  resource constraints and experimental conditions.
+- Reject pairs that require additional resources, increased
+  capacity, or unavailable capabilities.
 - Use the current exploration context to avoid repeating previously
   explored pairs unless there is a meaningful reason to revisit them.
 - Do not force a pairing if no suitable improvement principle exists.
@@ -106,6 +110,8 @@ problems by applying the selected improvement principles.
   problem-principle pair.
 - Preserve the core functionality and intended purpose of the
   original algorithm.
+- Preserve the original resource constraints and experimental
+  conditions without introducing additional resources or capabilities.
 - Use the current exploration context to avoid generating methods
   that have already been explored or benchmarked.
 - Learn from previous failures when generating new methods.

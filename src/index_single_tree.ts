@@ -7,7 +7,7 @@ import { runPython } from "./utils/process.js";
 
 const VALID_ACTIONS = ["A", "B", "C", "D", "E", "F"];
 const MAX_DEPTH = 30;
-const MAX_TOKEN = 100000;
+const MAX_TOKEN = 300000;
 
 interface BenchmarkMetrics {
     average_response_time: number | null;
