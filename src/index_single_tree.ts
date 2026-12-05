@@ -84,7 +84,7 @@ function getLessThanMaxTokenHistory(history: string[], maxTokens: number): any[]
   let tokenCount = 0;
   const result: string[] = [];
   const filteredHistory = history.map((h) => {
-    return h.slice(0, maxTokens/5);
+    return h.slice(0, maxTokens/20);
   });
   for (let i = filteredHistory.length - 1; i >= 0; i--) {
     const tokens = filteredHistory?.[i]?.split(/\s+/).length ?? 0;
@@ -400,17 +400,28 @@ async function choiceD(
   pythonCode: string,
   currentQuestions: string[],
   currentQuestion: string,
-  noNeedToSave?: number
+  noNeedToSave?: number,
+  prevAbstractText?: string,
+  prevAbstractTitle?: string
 ) {
   // Handle action D
-  console.log("Selected D : Get Sample Code And Benchmark")
+  console.log("Selected D : Get Sample Code And Benchmark");
+  const prevPythonCode = pythonCode;
+  const prevPythonBenchmark = pythonBenchmark;
+  const prevBenchmarkString = benchmarkString;
+  let prevEvaluationScore = -Infinity;
+  try {
+    const prevBenchmark = JSON.parse(prevBenchmarkString);
+    prevEvaluationScore = evaluateMatrics(prevBenchmark as any);
+  } catch (error) {
+    console.error(`Failed to parse previous benchmark: ${error}`);
+  }
   const q4Prompt = `Reason: ${reason}
 Instruction: ${instruction}
 abstract : ${abstractTitle}/${abstractText}
 doi : ${doiText}
 failures : ${currentFailures.join("\n")}`;
   const q4ResponseString = await openAIClient.getResponse(q4Prompt, GET_SAMPLE_CODE_FROM_ARTICLE_PROMPT(targetTechlonogy), false);
-  pythonCode = q4ResponseString;
   if (!noNeedToSave) history.push(`Agent > Python Sample Code for ${abstractTitle}: ${q4ResponseString}`);
   const pyfilePath = noNeedToSave ? `${agentFilePath}/${depth}/${noNeedToSave}` : `${agentFilePath}/${depth}`;
   try {
@@ -438,19 +449,21 @@ failures : ${currentFailures.join("\n")}`;
 //   if (q4_2ResponseString === "null" && benchmarkStringOriginal && benchmarkString === benchmarkStringOriginal) {
 //     q4_2ResponseString = benchmarkStringOriginal;
 //   }
-  pythonBenchmark = q4_2ResponseString;
   let evaluationScore = -Infinity;
   if (!noNeedToSave) history.push(`Agent > Generated new benchmark: ${q4_2ResponseString}`);
   try {
     await tryWriteFile(`${pyfilePath}/benchmark.py`, q4_2ResponseString);
+    let currentBenchmarkString = benchmarkString;
+    let currentEvaluationScore = -Infinity;
     if (
       q4_2ResponseString &&
       q4_2ResponseString.trim() !== "null"
     ) {
       console.log("Executing benchmark... @ " + `${pyfilePath}/benchmark.py`)
       const r = await runPython(`${pyfilePath}/benchmark.py`);
+      currentEvaluationScore = evaluateMatrics(r as any);
       await fs.writeFile(`${pyfilePath}/result.json`, JSON.stringify(r), { flag: 'w' });
-      benchmarkString = JSON.stringify(r);
+      currentBenchmarkString = JSON.stringify(r);
       evaluationScore = evaluateMatrics(r as any);
       console.log(`Evaluation score for ${abstractTitle} is ${evaluationScore} (-Infinity if failed, 100 if perfect)`);
     } else {
@@ -459,6 +472,16 @@ failures : ${currentFailures.join("\n")}`;
         error: "Benchmark generation failed"
       });
       history.push(`Agent > Benchmark response is null or empty.`);
+    }
+    if (noNeedToSave || currentEvaluationScore > prevEvaluationScore) {
+      console.log(`New benchmark is better than previous. Updating benchmark and code.`);
+      benchmarkString = currentBenchmarkString;
+      pythonBenchmark = q4_2ResponseString;
+      pythonCode = q4ResponseString;
+    } else {
+      benchmarkString = prevBenchmarkString;
+      pythonBenchmark = prevPythonBenchmark;
+      pythonCode = prevPythonCode;
     }
     if (currentFailures.length > 0) {
       // filter failure
@@ -896,5 +919,6 @@ const targetTechlonogy = "Round Robin, load balancing";
 // 10.1109_icaace61206.2024.10549453 -> enable to improve solution (TODO : should test results)
 // 10.12928_telkomnika.v16i3.5601
 // 10.1088_1742-6596_2404_1_012047 -> difficult to improve solution
-const doi = "10.1088_1742-6596_2404_1_012047";
+// 10.1155_2016_3896065
+const doi = "10.1155_2016_3896065";
 main(targetTechlonogy, doi);

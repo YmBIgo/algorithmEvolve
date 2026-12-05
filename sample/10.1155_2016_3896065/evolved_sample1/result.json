@@ -1,0 +1,32 @@
+{
+    "scenario": "bursty_traffic",
+    "metrics": {
+        "average_response_time": 8.997803457398229,
+        "p95_response_time": 22.747786413978226,
+        "p99_response_time": 24.9072646402636,
+        "average_waiting_time": 8.942856491897018,
+        "throughput": 31.43,
+        "completion_rate": 0.9996819338422391,
+        "algorithm_execution_time": 0.004164912
+    },
+    "request_counts": {
+        "total": 3144,
+        "completed": 3143,
+        "failed": 0,
+        "rejected": 0,
+        "dropped": 0,
+        "incomplete": 1
+    },
+    "assumptions": [
+        "The supplied seed-42 generator and its random draw order generate one trace shared by both policies.",
+        "Three 1000-MIPS servers use unlimited nonpreemptive queues; generated priorities do not affect scheduling.",
+        "Both policies use speed-weighted smooth round robin; ties follow server order.",
+        "Deficit lanes split at 40 MI and receive 55 MI per visit; FIFO uses one queue per server.",
+        "Completions precede equal-time arrivals, then idle servers dispatch in server order.",
+        "Arrivals at 100 seconds are excluded; completions at 100 seconds are included.",
+        "Selected policy: deficit; use --policy to select the matched comparator.",
+        "Latency covers completed requests in band all MI; use --band to select another band.",
+        "Counts and throughput cover all arrivals; percentiles use linear interpolation.",
+        "Scheduler wall time covers routing, insertion and idle-server dispatch; it does not advance simulation time."
+    ]
+}

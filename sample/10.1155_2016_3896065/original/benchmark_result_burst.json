@@ -1,0 +1,32 @@
+{
+  "scenario": "bursty_traffic",
+  "metrics": {
+    "average_response_time": 11.365834963429945,
+    "p95_response_time": 22.979232687914912,
+    "p99_response_time": 23.559910486562092,
+    "average_waiting_time": 11.310887997928734,
+    "throughput": 31.43,
+    "completion_rate": 0.9996819338422391,
+    "algorithm_execution_time": 0.605429253
+  },
+  "request_counts": {
+    "total": 3144,
+    "completed": 3143,
+    "failed": 0,
+    "rejected": 0,
+    "dropped": 0,
+    "incomplete": 1
+  },
+  "assumptions": [
+    "A single seeded random generator produces piecewise Poisson arrivals first, then independent uniform work in million instructions and integer priorities from 1 through 10.",
+    "Each server has one processing element and executes tasks nonpreemptively in FIFO order at its specified MIPS; queues have unlimited capacity.",
+    "Each arrival is immediately scheduled individually using select_server; priority is provided but does not affect individual selection or FIFO execution.",
+    "Running work decreases continuously with virtual time; snapshots contain exact remaining work. Waiting-task migration is instantaneous and has no cost.",
+    "After a completion is removed, the completion callback runs before idle servers start their next tasks. Completion events precede arrivals at identical times.",
+    "All arrivals in [0, 100) are counted; simulation stops at 100 seconds, with completions at the boundary included and unfinished requests counted as incomplete.",
+    "Response and waiting times are measured only for completed requests, from arrival to completion and arrival to first start respectively. Percentiles use linear interpolation between sorted observations.",
+    "Throughput is completions by the horizon divided by 100 seconds; completion rate is completions divided by total arrivals.",
+    "Algorithm execution time is measured wall-clock time in scheduling, start, and completion calls, including their callbacks; it is not added to virtual time.",
+    "No failures, timeouts, drops, network delays, or admission limits are modeled."
+  ]
+}

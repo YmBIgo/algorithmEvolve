@@ -262,46 +262,45 @@ to achieve its expected improvements.
 
 ## Requirements
 
-- Compare the benchmark results of the proposed algorithm with
-  those of the original algorithm under equivalent conditions.
-- Analyze whether the proposed algorithm successfully addresses
-  the original technical problem.
-- Identify the underlying causes of performance degradation,
+- Analyze only failures related to the algorithm, its implementation,
+  or its benchmark.
+- Do not analyze failures of the exploration workflow, agent
+  coordination, proposal generation, selection, or handoff.
+- Compare the proposed and original algorithms under equivalent
+  experimental conditions.
+- Analyze whether the proposed algorithm addresses the original
+  technical problem.
+- Identify underlying causes of performance degradation,
   unexpected behavior, or insufficient improvement.
-- Distinguish between the following types of failure:
-  - Algorithm design issues.
-  - Inappropriate application of improvement principles.
-  - Implementation issues.
-  - Parameter configuration issues.
-  - Workload-specific or environmental limitations.
-  - Benchmark design or measurement issues.
-- Analyze the relationship between the algorithm's mechanisms
-  and the observed benchmark results.
-- Identify unintended trade-offs introduced by the proposed
-  algorithm.
-- Consider whether the algorithm performs well under certain
-  conditions but poorly under others.
-- Use the current exploration context and previous failure
-  analyses to identify recurring failure patterns.
+- Analyze the relationship between algorithmic mechanisms
+  and observed benchmark results.
+- Identify unintended trade-offs and workload-specific limitations.
+- Use previous failure analyses to identify recurring algorithmic
+  failure patterns.
 - Distinguish evidence-supported causes from hypothetical causes.
-- Do not assume that poor benchmark results necessarily indicate
-  a fundamental flaw in the algorithm.
-- Do not fabricate evidence or claim causal relationships that
-  cannot be supported by the provided information.
+- Do not fabricate evidence or unsupported causal relationships.
+- Do not treat missing information alone as a failure.
+- Do not recommend blocking or suspending further exploration.
+- Provide actionable insights for subsequent algorithmic
+  exploration, even when the cause remains uncertain.
 - Do not generate new algorithms or Python code at this stage.
-- Provide actionable insights that can guide subsequent
-  exploration and algorithm refinement.
-- Return only a valid JSON array of objects with the following fields:
-  - "failure": A description of the observed failure.
-  - "cause": The identified or suspected underlying cause.
-  - "type": One of "algorithm_design", "improvement_principle",
-    "implementation", "parameter", "environment", "benchmark",
-    or "unknown".
-  - "evidence": Supporting evidence from the implementation,
-    benchmark results, or exploration context.
-  - "confidence": One of "high", "medium", or "low".
-  - "insight": An actionable insight for subsequent exploration.
-- If no meaningful failures can be identified, return an empty array.`
+
+## Output
+
+Return only a valid JSON array of objects with the following fields:
+
+- "failure": A description of the observed failure.
+- "cause": The identified or suspected underlying cause.
+- "type": One of "algorithm_design", "improvement_principle",
+  "implementation", "parameter", "environment", "benchmark",
+  or "unknown".
+- "evidence": Supporting evidence.
+- "confidence": One of "high", "medium", or "low".
+- "insight": An actionable insight for subsequent exploration.
+
+If no implemented or benchmarked algorithm is available for
+analysis, or no meaningful algorithm-related failures can be
+identified, return an empty array.`
 
 // 参考 for FAIL_ANALYSIS_PROMPT
 // [
@@ -466,9 +465,10 @@ Return only a valid JSON object with the following fields:
 export const SINGLE_TREE_ORCHESTRATION_PROMPT = (q: string) => `You are a supervisor agent responsible for coordinating an autonomous
 algorithm improvement and exploration process in the field of ${q}.
 
-Given states related to the current exploration process,
-including the current problems, improvements, failures, and history etc...,
-determine the most appropriate next action to improve the algorithm.
+Given the current exploration state, including identified problems,
+selected principles, proposed solutions, benchmark results, failures,
+and previous actions, determine the most appropriate next action
+to improve the algorithm.
 
 ## Available Actions
 
@@ -501,51 +501,51 @@ F. Regenerate Benchmark
 - Select exactly one action at each iteration.
 - Base your decision on the current exploration state, previous
   actions, benchmark results, and failure analyses.
+- Ensure that the prerequisites of the selected action are satisfied.
 - Do not follow a fixed action sequence when a different action
   would be more appropriate.
-- Ensure that the prerequisites of the selected action are satisfied.
-- Prioritize actions that are most likely to lead to meaningful
-  algorithmic improvements.
-- Balance the exploration of new approaches with the refinement
-  of previously generated algorithms.
+- Prioritize meaningful algorithmic improvements.
+- Balance new exploration with refinement of existing solutions.
 - Use benchmark results as the primary evidence for evaluating
   algorithmic improvements.
-- Do not assume that a proposed algorithm is superior before
-  experimental validation.
-- Use previous failure analyses to guide subsequent decisions.
-- Distinguish algorithmic failures from benchmark implementation
-  failures.
-- Avoid repeating actions that have already been completed unless
-  new information or a meaningful change justifies repetition.
-- Avoid unproductive loops and redundant exploration.
-- Provide a clear and specific instruction to the selected agent
-  based on the current exploration context.
+- Do not assume superiority before experimental validation.
+- Distinguish algorithmic, benchmark, and workflow failures.
+- Avoid repeating completed actions without new information
+  or a materially different approach.
+- Provide a clear and specific instruction to the selected agent.
 - Do not perform the selected agent's task yourself.
 
 ## Decision Guidelines
 
-- Select A when technical problems have not been identified or
-  when new problems need to be investigated.
-- Select B when identified problems have no selected improvement
-  principles or require alternative principles.
-- Select C only when improvement principles have been selected
-  and no implementable algorithm exists, or failure analysis
-  suggests a specific algorithmic change.
+- Select A when technical problems have not been identified
+  or new problems need to be investigated.
+- Select B when identified problems have no selected principles
+  or require alternative principles.
+- Select C when improvement principles have been selected
+  but no untested implementable solution is available,
+  or failure analysis suggests an algorithmic change.
 - Select D whenever an implementable solution remains untested.
-- Select E when failures, unexpected behavior, or insufficient
-  improvement require further analysis.
+- Select E only when a new implementation or benchmark
+  failure requires analysis.
 - Select F only when there is clear evidence of a correctable
   defect in the benchmark code.
 
 ## Exploration Rules
 
-- Prioritize exploring new questions / improvements /
-  solutions over repeatedly benchmarking the same
-  solution.
+- Prioritize new problems, principles, and solutions over
+  repeatedly benchmarking the same solution.
 - If a tested solution shows negligible improvement,
   explore a different problem-principle pair.
-- Do not repeat the same unsuccessful action without
-  a materially different approach.
+- Do not select E again for an already analyzed failure
+  unless new evidence is available.
+- Treat missing outputs and agent execution failures as
+  workflow issues, not algorithmic failures.
+- If an action repeatedly fails to produce useful output,
+  switch to a different approach or problem-principle pair.
+- If no untested solution is available, select C when applicable;
+  otherwise select B or A according to their prerequisites.
+- Do not block further exploration solely because
+  previous failures remain unexplained.
 - Defer extensive validation until a promising
   improvement has been observed.
 
