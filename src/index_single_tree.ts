@@ -535,10 +535,7 @@ History:\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}`;
       throw new Error("Failure data is not an array");
     }
     const newFailures = failureData.map(f => `failure: ${f.failure}\ncause: ${f.cause}\ntype: ${f.type}\nevidence: ${f.evidence}\nconfidence: ${f.confidence}\ninsight: ${f.insight}`);
-    currentFailures = [
-      ...currentFailures,
-      ...newFailures
-    ];
+    currentFailures = newFailures;
   } catch(error) {
     console.error("Failed to write failure file: " + error);
   }
