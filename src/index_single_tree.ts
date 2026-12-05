@@ -7,7 +7,7 @@ import { runPython } from "./utils/process.js";
 
 const VALID_ACTIONS = ["A", "B", "C", "D", "E", "F"];
 const MAX_DEPTH = 30;
-const MAX_TOKEN = 300000;
+const MAX_TOKEN = 200000;
 
 interface BenchmarkMetrics {
     average_response_time: number | null;
@@ -889,8 +889,8 @@ async function main(q: string, doi: string) {
 const targetTechlonogy = "Round Robin, load balancing";
 // 10.5281_zenodo.15479273
 // 10.1109_smartcloud55982.2022.00044
-// 10.1109_icaace61206.2024.10549453
+// 10.1109_icaace61206.2024.10549453 -> enable to improve solution (should test results)
 // 10.12928_telkomnika.v16i3.5601
 // 10.1088_1742-6596_2404_1_012047 -> difficult to improve solution
-const doi = "10.1109_icaace61206.2024.10549453";
+const doi = "10.1088_1742-6596_2404_1_012047";
 main(targetTechlonogy, doi);
