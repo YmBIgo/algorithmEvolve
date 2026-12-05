@@ -40,6 +40,7 @@ function utility(value: number, scale: number): number {
 }
 
 function evaluateMatrics(result: BenchmarkResult): number {
+  try {
     const m = result.metrics;
     const c = result.request_counts;
 
@@ -67,13 +68,16 @@ function evaluateMatrics(result: BenchmarkResult): number {
     ) {
         return -Infinity;
     }
-
-  return 100 * (
-    0.4 * utility(m.average_response_time!, 10) +
-    0.2 * utility(m.p95_response_time!, 20) +
-    0.2 * utility(m.p99_response_time!, 20) +
-    0.2 * utility(m.algorithm_execution_time!, 0.02)
-  );
+    return 100 * (
+      0.4 * utility(m.average_response_time!, 10) +
+      0.2 * utility(m.p95_response_time!, 20) +
+      0.2 * utility(m.p99_response_time!, 20) +
+      0.2 * utility(m.algorithm_execution_time!, 0.02)
+    );
+  } catch (error) {
+    console.error(`Failed to evaluate metrics: ${error}`);
+    return -Infinity;
+  }
 }
 
 function getLessThanMaxTokenHistory(history: string[], maxTokens: number): any[] {
@@ -889,7 +893,7 @@ async function main(q: string, doi: string) {
 const targetTechlonogy = "Round Robin, load balancing";
 // 10.5281_zenodo.15479273
 // 10.1109_smartcloud55982.2022.00044
-// 10.1109_icaace61206.2024.10549453 -> enable to improve solution (should test results)
+// 10.1109_icaace61206.2024.10549453 -> enable to improve solution (TODO : should test results)
 // 10.12928_telkomnika.v16i3.5601
 // 10.1088_1742-6596_2404_1_012047 -> difficult to improve solution
 const doi = "10.1088_1742-6596_2404_1_012047";
