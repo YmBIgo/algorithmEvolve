@@ -35,6 +35,10 @@ interface BenchmarkResult {
     assumptions: string[];
 }
 
+function utility(value: number, scale: number): number {
+  return 1 / (1 + value / scale);
+}
+
 function evaluateMatrics(result: BenchmarkResult): number {
     const m = result.metrics;
     const c = result.request_counts;
@@ -64,18 +68,20 @@ function evaluateMatrics(result: BenchmarkResult): number {
         return -Infinity;
     }
 
-    return (
-        0.4 / (1 + m.average_response_time!) +
-        0.2 / (1 + m.p95_response_time!) +
-        0.2 / (1 + m.p99_response_time!) +
-        0.2 / (1 + m.algorithm_execution_time!)
-    ) * 100;
+  return 100 * (
+    0.4 * utility(m.average_response_time!, 10) +
+    0.2 * utility(m.p95_response_time!, 20) +
+    0.2 * utility(m.p99_response_time!, 20) +
+    0.2 * utility(m.algorithm_execution_time!, 0.02)
+  );
 }
 
 function getLessThanMaxTokenHistory(history: string[], maxTokens: number): any[] {
   let tokenCount = 0;
   const result: string[] = [];
-  const filteredHistory = history.filter(h => h && h.trim().length < MAX_TOKEN/5);
+  const filteredHistory = history.map((h) => {
+    return h.slice(0, maxTokens/5);
+  });
   for (let i = filteredHistory.length - 1; i >= 0; i--) {
     const tokens = filteredHistory?.[i]?.split(/\s+/).length ?? 0;
     if (tokens === 0) continue;
@@ -181,9 +187,13 @@ async function choiceC(
   pythonCode: string,
   benchmarkStringOriginal: string,
   currentQuestions: string[],
+  currentSolution: any,
 ) {
   // Handle action C
-  console.log("Selected C : Get Solution")
+  console.log("Selected C : Get Solution");
+  const prevSolution = currentSolution;
+  const prevBenchmark = JSON.parse(benchmarkString);
+  const prevEvaluationScore = evaluateMatrics(prevBenchmark);
   const q3Prompt = `Reason: ${reason}
 Instruction: ${instruction}
 abstract: ${abstractText}
@@ -208,7 +218,7 @@ Failures:\n${currentFailures.join("\n")}`;
       throw new Error("Invalid Q3 response");
     }
     let maxIndex = -1;
-    let maxScore = -100;
+    let maxScore = -Infinity;
     const scoreResults = await Promise.all(q3Response.map(async(item: any, index: number) => {
       if (!item.name || !item.solution || !item.expectedBenefit || !item.tradeoffs || !item.improvement || !item.problem) {
         return { index, score: -Infinity };
@@ -220,10 +230,7 @@ Failures:\n${currentFailures.join("\n")}`;
           "## solution\n" + item.solution +
           "\n## benefits\n" + item.expectedBenefit +
           "\n## tradeoffs\n" + item.tradeoffs;
-        const {
-            evaluationScore: evD,
-            benchmarkString: bsD,
-        } = await choiceD(
+        const result = await choiceD(
         [...history],
         agentFilePath,
         depth,
@@ -241,16 +248,28 @@ Failures:\n${currentFailures.join("\n")}`;
         item.problem,
         index + 1
         );
+        const bsD = result.benchmarkString;
+        const evD = result.evaluationScore;
         history.push(`Agent > Evaluation score for ${candidateTitle} is ${evD}(-Infinity if failed, 100 if perfect)`)
         const matricsJson = JSON.parse(bsD);
         const score = evaluateMatrics(matricsJson);
         console.log(`Score for index ${index}: ${score}`);
-        return { index, score };
+        return { index, score, result };
       } catch (error) {
         console.error(`Error processing item at index ${index}:`, error);
         return { index, score: -Infinity };
       }
     }));
+    const best = scoreResults.reduce((a, b) =>
+        a.score >= b.score ? a : b
+    );
+    if (!Number.isFinite(best.score)) {
+      throw new Error("No valid candidates");
+    }
+    let winner = best.result;
+    if (!winner) {
+      throw new Error("No valid winner found");
+    }
     for (const { index, score } of scoreResults) {
       if (score > maxScore) {
         maxScore = score;
@@ -260,19 +279,44 @@ Failures:\n${currentFailures.join("\n")}`;
     if (maxIndex === -1) {
       throw new Error("No valid solution candidates. All candidates evaluation score is -Infinity.");
     }
-    const resultIndex = maxIndex;
-    console.log(`Selected solution index: ${resultIndex} : ${q3Response[resultIndex].name} with score: ${maxScore}`);
-    history.push(`Agent > Add Q3 Response: ${JSON.stringify(q3Response[resultIndex])}`);
+    let resultIndex = maxIndex;
+    let bestResult = q3Response[resultIndex];
+    if (prevSolution && best.score < prevEvaluationScore) {
+      console.warn(`Best score ${best.score} is less than previous evaluation score ${prevEvaluationScore}`);
+      winner = {
+        pythonCode,
+        pythonBenchmark,
+        benchmarkString,
+        history,
+        currentQuestions,
+        currentFailures,
+        evaluationScore:prevEvaluationScore,
+      };
+      bestResult = prevSolution;
+      resultIndex = -1;
+      maxScore = prevEvaluationScore;
+    }
+    currentSolution = winner;
+    pythonCode = winner.pythonCode;
+    pythonBenchmark = winner.pythonBenchmark;
+    benchmarkString = winner.benchmarkString;
+    console.log(`Selected solution index: ${resultIndex} : ${bestResult.name} with score: ${maxScore}`);
+    history.push(`Agent > Add Q3 Response: ${JSON.stringify(bestResult)}`);
     solutionCandidates = q3Response
       .filter((_: any, index: number) => index !== resultIndex);
-    currentImprovements = currentImprovements.filter((q) => q.problem !== currentQuestion);
-    abstractTitle = q3Response[resultIndex].name;
-    abstractText = "## solution\n" + q3Response[resultIndex].solution + "\n## benefits\n" + q3Response[resultIndex].expectedBenefit + "\n## tradeoffs\n" + q3Response[resultIndex].tradeoffs;
-    currentImprovement = q3Response[resultIndex].improvement;
-    currentQuestion = q3Response[resultIndex].problem;
+    currentQuestion = bestResult.problem;
+    currentImprovement = bestResult.improvement;
+    currentImprovements = currentImprovements.filter(
+      q => !(
+        q.problem === currentQuestion &&
+        q.improvement === currentImprovement
+      )
+    );
+    abstractTitle = bestResult.name;
+    abstractText = "## solution\n" + bestResult.solution + "\n## benefits\n" + bestResult.expectedBenefit + "\n## tradeoffs\n" + bestResult.tradeoffs;
     doiText = "not provided, since it is AI generated new algorithm...";
     await fs.mkdir(`${agentFilePath}/${depth}`, { recursive: true });
-    await tryWriteFile(`${agentFilePath}/${depth}/solution.json`, JSON.stringify(q3Response[resultIndex]));
+    await tryWriteFile(`${agentFilePath}/${depth}/solution.json`, JSON.stringify(bestResult));
     // filter failure
     if (currentFailures.length === 0) {
       console.log("No current failures to filter.");
@@ -285,10 +329,14 @@ Failures:\n${currentFailures.join("\n")}`;
         currentQuestion,
         history,
         solutionCandidates,
-        currentImprovement
+        currentImprovement,
+        pythonCode,
+        pythonBenchmark,
+        benchmarkString,
+        currentSolution: bestResult
       }; // Skip failure filtering if there are no current failures
     }
-    const q3_failiurePrompt = `solution: ${JSON.stringify(q3Response[resultIndex])}
+    const q3_failiurePrompt = `solution: ${JSON.stringify(bestResult)}
 failures: ${currentFailures.join("\n")}`;
     const q3_failureResponseString = await openAIClient.getResponse(q3_failiurePrompt, FAIL_ANALYSIS_FILTER_PROMPT(targetTechlonogy), false);
     const applicableFailures = JSON.parse(q3_failureResponseString);
@@ -306,7 +354,11 @@ failures: ${currentFailures.join("\n")}`;
       currentQuestion,
       history,
       solutionCandidates,
-      currentImprovement
+      currentImprovement,
+      pythonCode,
+      pythonBenchmark,
+      benchmarkString,
+      currentSolution: bestResult
     }
   } catch (error) {
     console.error(`Failed to parse response: ${q3ResponseString}`);
@@ -319,7 +371,11 @@ failures: ${currentFailures.join("\n")}`;
       currentQuestion: currentQuestion,
       solutionCandidates: solutionCandidates,
       currentImprovement: currentImprovement,
-      history: history
+      history: history,
+      pythonCode: pythonCode,
+      pythonBenchmark: pythonBenchmark,
+      benchmarkString: benchmarkString,
+      currentSolution: null
     }
   }
 }
@@ -478,7 +534,11 @@ History:\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}`;
     if (!Array.isArray(failureData) || failureData.length === 0 || failureData.some(f => typeof f !== "object")) {
       throw new Error("Failure data is not an array");
     }
-    currentFailures = failureData.map(f => `failure: ${f.failure}\ncause: ${f.cause}\ntype: ${f.type}\nevidence: ${f.evidence}\nconfidence: ${f.confidence}\ninsight: ${f.insight}`);
+    const newFailures = failureData.map(f => `failure: ${f.failure}\ncause: ${f.cause}\ntype: ${f.type}\nevidence: ${f.evidence}\nconfidence: ${f.confidence}\ninsight: ${f.insight}`);
+    currentFailures = [
+      ...currentFailures,
+      ...newFailures
+    ];
   } catch(error) {
     console.error("Failed to write failure file: " + error);
   }
@@ -514,7 +574,11 @@ failures : ${currentFailures.join("\n")}`;
   history.push(`Agent > Generated new benchmark: ${q6ResponseString}`);
   try {
     await tryWriteFile(`${agentFilePath}/${depth}/benchmark.py`, q6ResponseString);
-    if (!q6ResponseString || q6ResponseString !== "null") {
+    if (
+        q6ResponseString &&
+        q6ResponseString.trim() !== "" &&
+        q6ResponseString.trim() !== "null"
+    ) {
       console.log("Executing benchmark... @ " + `${agentFilePath}/${depth}/benchmark.py`)
       const r = await runPython(`${agentFilePath}/${depth}/benchmark.py`);
       await fs.writeFile(`${agentFilePath}/${depth}/result.json`, JSON.stringify(r), { flag: 'w' });
@@ -616,6 +680,7 @@ async function main(q: string, doi: string) {
   let currentImprovement: string = "";
   let currentFailures: string[] = [];
   let solutionCandidates: any[] = [];
+  let currentSolution: any | null = null;
   let pythonCode: string = await tryReadFile(`${filePath}/python/sample.py`) ?? "not provided ...";
   let pythonBenchmark: string = await tryReadFile(`${filePath}/benchmark/benchmark_burst.py`) ?? "not provided ...";
   const agentFilePath = `${filePath}/${Date.now()}/agent`;
@@ -625,6 +690,7 @@ async function main(q: string, doi: string) {
   history.push(`User > Abstract : ${abstractText}`);
   history.push(`User > Benchmark Content : ${benchmarkString}`);
   console.log("Start Orchestration Loop");
+  // TODO : Add Finish Tool
   while(depth < MAX_DEPTH) {
     console.log(`Depth: ${depth}`);
     await fs.mkdir(`${agentFilePath}/${depth}`, { recursive: true });
@@ -687,7 +753,11 @@ async function main(q: string, doi: string) {
           currentQuestion: cq3,
           history: h3,
           solutionCandidates: sc3,
-          currentImprovement: ci3
+          currentImprovement: ci3,
+          pythonCode: pc3,
+          pythonBenchmark: pb3,
+          benchmarkString: bs3,
+          currentSolution: cs3,
         } = await choiceC(history,
           agentFilePath,
           depth,
@@ -706,7 +776,8 @@ async function main(q: string, doi: string) {
           pythonBenchmark,
           pythonCode,
           benchmarkStringOriginal ?? "",
-          currentQuestions
+          currentQuestions,
+          currentSolution
         );
         history = h3;
         abstractText = ab3;
@@ -717,6 +788,10 @@ async function main(q: string, doi: string) {
         currentQuestion = cq3;
         solutionCandidates = sc3;
         currentImprovement = ci3;
+        pythonCode = pc3;
+        pythonBenchmark = pb3;
+        benchmarkString = bs3;
+        currentSolution = cs3;
         break;
       case "D":
         const {
