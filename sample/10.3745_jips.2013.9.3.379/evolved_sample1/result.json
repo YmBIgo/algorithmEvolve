@@ -1,0 +1,32 @@
+{
+    "scenario": "bursty_traffic",
+    "metrics": {
+        "average_response_time": 9.453136147262706,
+        "p95_response_time": 25.257288512658818,
+        "p99_response_time": 26.62843458626849,
+        "average_waiting_time": 9.398149858060252,
+        "throughput": 32.62,
+        "completion_rate": 1,
+        "algorithm_execution_time": 0.005073892
+    },
+    "request_counts": {
+        "total": 3262,
+        "completed": 3262,
+        "failed": 0,
+        "rejected": 0,
+        "dropped": 0,
+        "incomplete": 0
+    },
+    "assumptions": [
+        "The observation window is 0 to 100 seconds; completions at 100 count, with no post-window drain.",
+        "Seed 42 generates independent Poisson arrivals in the specified rate intervals.",
+        "Userbase is uniform over 0 to 99, workload is uniform over 10 to 100 MI, and priority is uniform over 1 to 10.",
+        "Three 1000-MIPS servers each have one nonpreemptive worker and an unlimited queue; priority is unused.",
+        "Service time is workload divided by MIPS; there are no failures, drops, network delays, or migration.",
+        "Baseline FIFO affinity-then-RR placement is recorded and replayed identically; completions precede equal-time arrivals.",
+        "Latency and waiting use completed requests only; percentiles use linear interpolation.",
+        "Throughput is completions per 100 seconds; completion rate uses all generated requests.",
+        "Algorithm timing covers placement and queue operations and callbacks, excluding simulation and service time.",
+        "The paired FIFO comparison and separate backlogged experiment are reported on standard error."
+    ]
+}

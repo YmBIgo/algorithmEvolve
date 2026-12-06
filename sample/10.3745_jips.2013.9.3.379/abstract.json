@@ -1,0 +1,181 @@
+{
+  "id": "10.3745/jips.2013.9.3.379",
+  "doi": "10.3745/jips.2013.9.3.379",
+  "title": "<strong class=\"highlight\">Round</strong> <strong class=\"highlight\">Robin</strong> with Server Affinity: A VM <strong class=\"highlight\">Load</strong> <strong class=\"highlight\">Balancing</strong> Algorithm for Cloud Based Infrastructure",
+  "slug": "round-robin-with-server-affinity-aDy84j",
+  "authors": [
+    {
+      "authorName": "Komal Mahajan",
+      "authorSlug": "komal-mahajan-lYNrVE",
+      "authorSequenceNumber": 1,
+      "affiliation": "Jaypee University of Information Technology",
+      "affiliationSlug": "jaypee-university-of-information-technology-GVLL",
+      "affiliations": [
+        "Jaypee University of Information Technology"
+      ],
+      "affiliationSlugs": [
+        "jaypee-university-of-information-technology-GVLL"
+      ]
+    },
+    {
+      "authorName": "Ansuyia Makroo",
+      "authorSlug": "ansuyia-makroo-lQrjRk",
+      "authorSequenceNumber": 2,
+      "affiliation": "Jaypee University of Information Technology",
+      "affiliationSlug": "jaypee-university-of-information-technology-GVLL",
+      "affiliations": [
+        "Jaypee University of Information Technology"
+      ],
+      "affiliationSlugs": [
+        "jaypee-university-of-information-technology-GVLL"
+      ]
+    },
+    {
+      "authorName": "Deepak Dahiya",
+      "authorSlug": "deepak-dahiya-M2QPdl",
+      "authorSequenceNumber": 3,
+      "affiliation": "Jaypee University of Information Technology",
+      "affiliationSlug": "jaypee-university-of-information-technology-GVLL",
+      "affiliations": [
+        "Jaypee University of Information Technology"
+      ],
+      "affiliationSlugs": [
+        "jaypee-university-of-information-technology-GVLL"
+      ]
+    }
+  ],
+  "journal": "Journal of Information Processing Systems",
+  "shortJournal": "Journal of Information Processing Systems",
+  "publisher": "Korea Information Processing Society",
+  "memberId": 2055,
+  "abstract": "Abstract-Cloud computing is an evolving computing paradigm that has influenced every other entity in the globalized industry, whether it is in the public sector or the private sector. Considering the growing importance of cloud, finding new ways to improve cloud services is an area of concern and research focus. The limitation of the available Virtual Machine <strong class=\"highlight\">Load</strong> <strong class=\"highlight\">balancing</strong> policies for cloud is that they do not save the state of the previous allocation of a virtual machine to a request from a Userbase and the algorithm requires execution each time a new request for Virtual Machine allocation is received from the Userbase. This problem can be resolved by developing an efficient virtual machine <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong> algorithm for the cloud and by doing a comparative analysis of the proposed algorithm with the existing algorithms.",
+  "year": 2013,
+  "date": "2013-09-30",
+  "lastUpdate": 1614190077,
+  "volume": "9",
+  "issue": "3",
+  "page": "379-394",
+  "tally": {
+    "total": 30,
+    "supporting": 0,
+    "contradicting": 0,
+    "mentioning": 30,
+    "unclassified": 0,
+    "doi": null,
+    "citingPublications": 64
+  },
+  "issns": [
+    "1976-913X"
+  ],
+  "editorialNotices": [],
+  "normalizedTypes": [
+    "article"
+  ],
+  "isOa": true,
+  "oaStatus": "bronze",
+  "meshTypes": [],
+  "relevancyScore": 28.608412,
+  "citations": [
+    {
+      "id": 859512166,
+      "source": "10.3745/jips.2013.9.3.379",
+      "target": "10.1109/aina.2010.32",
+      "negative": 0.0003762027597986162,
+      "positive": 0.001042323454748839,
+      "neutral": 1.097961449623108,
+      "section": "related study",
+      "expertClassification": null,
+      "type": "mentioning",
+      "typeConfidence": 1.097961449623108,
+      "snippet": "",
+      "lang": "en",
+      "langConfidence": 0.9399999976158142,
+      "refLocation": "b8/3",
+      "memberId": null,
+      "selfCites": [],
+      "snippetHidden": true
+    },
+    {
+      "id": 859512159,
+      "source": "10.3745/jips.2013.9.3.379",
+      "target": "10.1109/aina.2010.32",
+      "negative": 0.0003944555763155222,
+      "positive": 0.000580523646203801,
+      "neutral": 1.0985255718231202,
+      "section": "related study",
+      "expertClassification": null,
+      "type": "mentioning",
+      "typeConfidence": 1.0985255718231202,
+      "snippet": "",
+      "lang": "en",
+      "langConfidence": 0.8999999761581421,
+      "refLocation": "b4/1",
+      "memberId": null,
+      "selfCites": [],
+      "snippetHidden": true
+    },
+    {
+      "id": 859512160,
+      "source": "10.3745/jips.2013.9.3.379",
+      "target": "10.1109/hpcsim.2009.5192685",
+      "negative": 0.0003777322475798428,
+      "positive": 0.0007801051659043878,
+      "neutral": 1.098297929763794,
+      "section": "related study",
+      "expertClassification": null,
+      "type": "mentioning",
+      "typeConfidence": 1.098297929763794,
+      "snippet": "",
+      "lang": "en",
+      "langConfidence": 0.8799999952316284,
+      "refLocation": "b5/1",
+      "memberId": null,
+      "selfCites": [],
+      "snippetHidden": true
+    },
+    {
+      "id": 859512164,
+      "source": "10.3745/jips.2013.9.3.379",
+      "target": "10.1109/aina.2010.32",
+      "negative": 0.0005747149349190295,
+      "positive": 0.0011357931944075972,
+      "neutral": 1.0974764645099642,
+      "section": "related study",
+      "expertClassification": null,
+      "type": "mentioning",
+      "typeConfidence": 1.0974764645099642,
+      "snippet": "",
+      "lang": "en",
+      "langConfidence": 0.8899999856948853,
+      "refLocation": "b8/1",
+      "memberId": null,
+      "selfCites": [],
+      "snippetHidden": true
+    },
+    {
+      "id": 859512158,
+      "source": "10.3745/jips.2013.9.3.379",
+      "target": "10.1007/s13174-010-0007-6",
+      "negative": 0.006246528401970863,
+      "positive": 0.0036383883561939,
+      "neutral": 1,
+      "section": "motivation and problem statement",
+      "expertClassification": null,
+      "type": "mentioning",
+      "typeConfidence": 1,
+      "snippet": "",
+      "lang": "en",
+      "langConfidence": 0.9399999976158142,
+      "refLocation": "b10/1",
+      "memberId": null,
+      "selfCites": [],
+      "snippetHidden": true
+    }
+  ],
+  "fulltextExcerpts": [],
+  "highlightedFields": [
+    "abstract",
+    "citations.snippet",
+    "title"
+  ]
+}

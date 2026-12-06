@@ -1,0 +1,32 @@
+{
+  "scenario": "bursty_traffic",
+  "metrics": {
+    "average_response_time": 12.456484611327282,
+    "p95_response_time": 24.45152920143961,
+    "p99_response_time": 26.100900312769504,
+    "average_waiting_time": 12.401498322124828,
+    "throughput": 32.62,
+    "completion_rate": 1,
+    "algorithm_execution_time": 0.002532035
+  },
+  "request_counts": {
+    "total": 3262,
+    "completed": 3262,
+    "failed": 0,
+    "rejected": 0,
+    "dropped": 0,
+    "incomplete": 0
+  },
+  "assumptions": [
+    "The observation window is 0 to 100 seconds; arrivals occur before 100 and completions at 100 are counted. No post-window drain is simulated.",
+    "Poisson arrivals are generated independently within each rate interval using seed 42.",
+    "Each request has a uniformly selected integer userbase ID from 0 through 99, a continuous uniform workload from 10 to 100 million instructions, and a uniformly selected integer priority from 1 through 10.",
+    "Each server processes one request at a time, nonpreemptively, with an unlimited FIFO queue. Priority is generated but does not affect FIFO scheduling.",
+    "Service time equals workload divided by server MIPS. There are no failures, rejections, drops, network delays, or migration.",
+    "A selection reserves its server while the request is queued or executing; the start callback runs when service begins and the completion callback runs when service finishes.",
+    "Completions precede arrivals at identical virtual times; other ties use insertion order.",
+    "Response and waiting times are calculated for completed requests only; waiting ends when service starts. Percentiles use linear interpolation between ordered observations.",
+    "Throughput is completions within the observation window divided by 100 seconds; completion rate is completions divided by all arrivals.",
+    "Algorithm execution time is actual wall-clock time spent in selection, start, and completion method calls, excluding construction and simulation bookkeeping; it does not advance virtual time."
+  ]
+}
