@@ -920,5 +920,6 @@ const targetTechlonogy = "Round Robin, load balancing";
 // 10.12928_telkomnika.v16i3.5601
 // 10.1088_1742-6596_2404_1_012047 -> difficult to improve solution
 // 10.1155_2016_3896065
-const doi = "10.1155_2016_3896065";
+// 10.3745_jips.2013.9.3.379
+const doi = "10.3745_jips.2013.9.3.379";
 main(targetTechlonogy, doi);

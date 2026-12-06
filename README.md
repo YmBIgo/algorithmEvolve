@@ -6,7 +6,7 @@
 
 ## 実行結果のサンプル
 
-`sample/` には、論文をもとに生成したベースラインと、探索で得た改善案のベンチマークコード・測定結果・探索履歴を収録しています。バーストトラフィックでの比較と各ファイルの説明は、[実行結果の README](sample/README.md) を参照してください。
+`sample/` には、SDN とクラウドの負荷分散を扱う2本の論文について、ベースラインと計3件の改善案のベンチマークコード、測定結果、探索履歴を収録しています。バーストトラフィックでの比較と、割当先を固定したキュー評価の結果は、[実行結果の README](sample/README.md) を参照してください。
 
 ## 実行環境
 
@@ -44,14 +44,18 @@ npm run prepare
 
 ## 改善案を探索する
 
-準備の出力から、`abstract.json`、`python/sample.py`、`benchmark/benchmark_burst.py`、`benchmark/benchmark_result_burst.json` が揃った DOI を選びます。使うモードに対応するソースファイル末尾の `doi` を設定し、`npm run build` で再ビルドします。
+準備の出力から、`abstract.json`、`python/sample.py`、`benchmark/benchmark_burst.py`、`benchmark/benchmark_result_burst.json` が揃った DOI を選びます。使うモードに対応するソースファイル末尾の `doi` を設定し、`npm run build` で再ビルドしてから探索コマンドを実行します。現在の既定 DOI は `single` が `10.1109/ICAACE61206.2024.10549453`、`single-tree` が `10.3745/jips.2013.9.3.379` です。
 
 | コマンド | エントリーポイント | 動作 |
 | --- | --- | --- |
-| `npm run single` | [src/index_single.ts](src/index_single.ts) | 選んだ改善案を順に実装・評価して探索を進めます。 |
-| `npm run single-tree` | [src/index_single_tree.ts](src/index_single_tree.ts) | 改善案の生成ステップで複数候補を並行評価し、測定値から算出したスコアで候補を選びます。 |
+| `npm run single` | [src/index_single.ts](src/index_single.ts) | LLM が選んだ改善案を順に実装・評価します。探索ループは最大20ステップです。 |
+| `npm run single-tree` | [src/index_single_tree.ts](src/index_single_tree.ts) | 複数の改善案を並行評価し、測定値から算出したスコアで候補を選びます。探索ループは最大30ステップです。 |
+
+`single-tree` の候補評価では、失敗・拒否・ドロップがなく、完了率が99.9%以上の候補を対象に、平均・p95・p99 の応答時間とアルゴリズム実行時間をスコア化します。
 
 どちらのモードもバーストトラフィックの測定結果をベースラインに使います。探索結果は `data/<対象技術>/<DOI>/<タイムスタンプ>/agent/` に保存されます。`history.json` に探索履歴が入り、ステップ番号のディレクトリに生成コードや測定結果の `result.json` などが出力されます。
+
+`single-tree` は探索ループ終了後に、保持している実装を `python/sample.py`、ベンチマークコードと測定結果をそれぞれ `benchmark/benchmark.py` と `benchmark/result.json` に保存します。
 
 ## リポジトリ構成
 
