@@ -70,10 +70,10 @@ function evaluateMatrics(result: BenchmarkResult): number {
         return -Infinity;
     }
     return 100 * (
-      0.4 * utility(m.average_response_time!, 10) +
-      0.2 * utility(m.p95_response_time!, 20) +
-      0.2 * utility(m.p99_response_time!, 20) +
-      0.2 * utility(m.algorithm_execution_time!, 0.02)
+      0.45 * utility(m.average_response_time!, 10) +
+      0.25 * utility(m.p95_response_time!, 20) +
+      0.25 * utility(m.p99_response_time!, 20) +
+      0.05 * utility(m.algorithm_execution_time!, 0.02)
     );
   } catch (error) {
     console.error(`Failed to evaluate metrics: ${error}`);
@@ -156,7 +156,13 @@ Instruction: ${instruction}
 problems : ${currentQuestions.join("\n")}
 Improvement Principles:\n${principlesArray.join("\n")}
 History:\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}`;
-  const q2ResponseString = await openAIClient.getResponse(q2Prompt, GET_IMPROVEMENT_PROMPT(targetTechlonogy), false);
+  const q2ResponseString = await openAIClient.getResponse(
+    q2Prompt,
+    GET_IMPROVEMENT_PROMPT(targetTechlonogy),
+    false,
+    1,
+    "gpt-6.2-astra"
+  );
   try {
     const currentImprovements = JSON.parse(q2ResponseString);
     history.push(`${getCurrentTimestamp()} Agent > Add Current Improvements: ${currentImprovements.map((q: any) => `## problem: ${q.problem}
@@ -330,7 +336,7 @@ Failures:\n${currentFailures.join("\n")}`;
     pythonBenchmark = winner.pythonBenchmark;
     benchmarkString = winner.benchmarkString;
     console.log(`Selected solution index: ${resultIndex} : ${bestResult.name} with score: ${maxScore}`);
-    history.push(`${getCurrentTimestamp()} Agent > Add Q3 Response: ${JSON.stringify(bestResult)}`);
+    history.push(`${getCurrentTimestamp()} Agent > Current Solution: ${JSON.stringify(bestResult)} with score : ${maxScore}`);
     historySimplified.push(`${getCurrentTimestamp()} Agent > Selected solution index: ${resultIndex} : ${bestResult.name} | ${bestResult.solution} with score: ${maxScore}`);
     solutionCandidates = q3Response
       .filter((_: any, index: number) => index !== resultIndex);
@@ -501,9 +507,9 @@ failures : ${currentFailures.join("\n")}`;
       console.log(`Evaluation score for ${abstractTitle} is ${evaluationScore} (-Infinity if failed, 100 if perfect)`);
     } else {
       console.warn("Benchmark response is null or empty.");
-      benchmarkString = JSON.stringify({
-        error: "Benchmark generation failed"
-      });
+      // benchmarkString = JSON.stringify({
+      //   error: "Benchmark generation failed"
+      // });
       history.push(`${getCurrentTimestamp()} Agent > Benchmark response is null or empty.`);
     }
     if (noNeedToSave || currentEvaluationScore > prevEvaluationScore) {
@@ -535,7 +541,7 @@ failures: ${currentFailures.join("\n")}`;
     }
   } catch (error) {
     console.error(`Failed to run or write benchmark file: ${error}`);
-    benchmarkString = JSON.stringify({ error: `${error}` });
+    // benchmarkString = JSON.stringify({ error: `${error}` });
     if (!noNeedToSave) history.push(`${getCurrentTimestamp()} Agent > Failed to run or write benchmark file: ${error}`);
     return {
       pythonCode: pythonCode,
@@ -681,7 +687,7 @@ failures: ${currentFailures.join("\n")}`;
     currentFailures = currentFailures.filter((_, index) => !uniqueFailureIndex.includes(index));
   } catch (error) {
     console.error(`Failed to run or write benchmark file: ${error}`);
-    benchmarkString = JSON.stringify({ error: `${error}` });
+    // benchmarkString = JSON.stringify({ error: `${error}` });
     history.push(`${getCurrentTimestamp()} Agent > Failed to run or write benchmark code : ${error}`);
     return {
       history,
