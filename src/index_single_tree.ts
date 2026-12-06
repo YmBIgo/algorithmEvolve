@@ -4,6 +4,7 @@ import { FAIL_ANALYSIS_FILTER_PROMPT, FAIL_ANALYSIS_PROMPT, GET_IMPROVEMENT_PROM
 import { GET_BENCHMARK_FROM_CODE_PROMPT, GET_SAMPLE_CODE_FROM_ARTICLE_PROMPT } from "./prompt/article.js";
 import { tryReadFile, tryWriteFile } from "./utils/files.js";
 import { runPython } from "./utils/process.js";
+import { getCurrentTimestamp } from "./utils/time.js";
 
 const VALID_ACTIONS = ["A", "B", "C", "D", "E", "F"];
 const MAX_DEPTH = 30;
@@ -104,7 +105,8 @@ async function choiceA(
   instruction: string,
   abstractText: string,
   doiText: string,
-  targetTechlonogy: string
+  targetTechlonogy: string,
+  historySimplified: string[]
 ) {
   // Implement the logic for choice A here
   // Handle action A
@@ -117,18 +119,21 @@ History:\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}`;
   const q1ResponseString = await openAIClient.getResponse(q1Prompt, GET_PROBLEM_PROMPT(targetTechlonogy), true);
   try {
     const currentQuestions = JSON.parse(q1ResponseString);
-    history.push(`Agent > Add Current Questions: ${currentQuestions.join("\n")}`);
+    history.push(`${getCurrentTimestamp()} Agent > Add Current Questions: ${currentQuestions.join("\n")}`);
+    historySimplified.push(`${getCurrentTimestamp()} Agent > Add Current Questions ${currentQuestions.join("\n")}`)
     await fs.mkdir(`${agentFilePath}/${depth}`, { recursive: true });
     await tryWriteFile(`${agentFilePath}/${depth}/problems.json`, JSON.stringify(currentQuestions, null, 2));
     return {
       history,
-      currentQuestions
+      currentQuestions,
+      historySimplified,
     };
   } catch (error) {
     console.error(`Failed to parse response: ${q1ResponseString}`);
     return {
       history, 
-      currentQuestions: []
+      currentQuestions: [],
+      historySimplified,
     };
   }
 }
@@ -141,7 +146,8 @@ async function choiceB(
   instruction: string,
   currentQuestions: any[],
   principlesArray: any[],
-  targetTechlonogy: string
+  targetTechlonogy: string,
+  historySimplified: string[]
 ) {
   // Handle action B
   console.log("Selected B : Get Current Improvements")
@@ -153,20 +159,24 @@ History:\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}`;
   const q2ResponseString = await openAIClient.getResponse(q2Prompt, GET_IMPROVEMENT_PROMPT(targetTechlonogy), false);
   try {
     const currentImprovements = JSON.parse(q2ResponseString);
-    history.push(`Agent > Add Current Improvements: ${currentImprovements.map((q: any) => `## problem: ${q.problem}
+    history.push(`${getCurrentTimestamp()} Agent > Add Current Improvements: ${currentImprovements.map((q: any) => `## problem: ${q.problem}
 ## improvement: ${q.improvement}
 ## reason: ${q.reason}`).join("\n")}`);
+    historySimplified.push(`${getCurrentTimestamp()} Agent > Add Current Improvements ${currentImprovements.map((q: any) => `## problem: ${q.problem}
+## improvement: ${q.improvement}`).join("\n")}`)
     await fs.mkdir(`${agentFilePath}/${depth}`, { recursive: true });
     await tryWriteFile(`${agentFilePath}/${depth}/improvements.json`, JSON.stringify(currentImprovements, null, 2));
     return {
       history,
-      currentImprovements
+      currentImprovements,
+      historySimplified
     };
   } catch (error) {
     console.error(`Failed to parse response: ${q2ResponseString}`);
     return {
       history,
-      currentImprovements: []
+      currentImprovements: [],
+      historySimplified
     }
   }
 }
@@ -192,6 +202,7 @@ async function choiceC(
   benchmarkStringOriginal: string,
   currentQuestions: string[],
   currentSolution: any,
+  historySimplified: string[],
 ) {
   // Handle action C
   console.log("Selected C : Get Solution");
@@ -221,6 +232,7 @@ Failures:\n${currentFailures.join("\n")}`;
     if (!Array.isArray(q3Response) || q3Response.length === 0) {
       throw new Error("Invalid Q3 response");
     }
+    historySimplified.push(`${getCurrentTimestamp()} Agent > Candidates ${q3Response.map((item) => `${item?.name} : ${item?.solution}`).join("\n")}`)
     let maxIndex = -1;
     let maxScore = -Infinity;
     const scoreResults = await Promise.all(q3Response.map(async(item: any, index: number) => {
@@ -250,15 +262,28 @@ Failures:\n${currentFailures.join("\n")}`;
         pythonCode,
         currentQuestions,
         item.problem,
-        index + 1
+        index + 1,
+        undefined,
+        undefined,
+        historySimplified
         );
         const bsD = result.benchmarkString;
         const evD = result.evaluationScore;
-        history.push(`Agent > Evaluation score for ${candidateTitle} is ${evD}(-Infinity if failed, 100 if perfect)`)
+        history.push(`${getCurrentTimestamp()} Agent > Evaluation score for ${candidateTitle} is ${evD}(-Infinity if failed, 100 if perfect)`);
+        historySimplified.push(`${getCurrentTimestamp()} Agent > Evaluation score for ${candidateTitle} is ${evD}(-Infinity if failed, 100 if perfect)`);
         const matricsJson = JSON.parse(bsD);
         const score = evaluateMatrics(matricsJson);
         console.log(`Score for index ${index}: ${score}`);
-        return { index, score, result };
+        const fixedResult = {
+          pythonCode,
+          pythonBenchmark,
+          history,
+          benchmarkString,
+          currentFailures,
+          currentQuestions,
+          evaluationScore: score,
+        }
+        return { index, score, result: fixedResult };
       } catch (error) {
         console.error(`Error processing item at index ${index}:`, error);
         return { index, score: -Infinity };
@@ -305,7 +330,8 @@ Failures:\n${currentFailures.join("\n")}`;
     pythonBenchmark = winner.pythonBenchmark;
     benchmarkString = winner.benchmarkString;
     console.log(`Selected solution index: ${resultIndex} : ${bestResult.name} with score: ${maxScore}`);
-    history.push(`Agent > Add Q3 Response: ${JSON.stringify(bestResult)}`);
+    history.push(`${getCurrentTimestamp()} Agent > Add Q3 Response: ${JSON.stringify(bestResult)}`);
+    historySimplified.push(`${getCurrentTimestamp()} Agent > Selected solution index: ${resultIndex} : ${bestResult.name} | ${bestResult.solution} with score: ${maxScore}`);
     solutionCandidates = q3Response
       .filter((_: any, index: number) => index !== resultIndex);
     currentQuestion = bestResult.problem;
@@ -337,7 +363,8 @@ Failures:\n${currentFailures.join("\n")}`;
         pythonCode,
         pythonBenchmark,
         benchmarkString,
-        currentSolution: bestResult
+        currentSolution: bestResult,
+        historySimplified,
       }; // Skip failure filtering if there are no current failures
     }
     const q3_failiurePrompt = `solution: ${JSON.stringify(bestResult)}
@@ -362,7 +389,8 @@ failures: ${currentFailures.join("\n")}`;
       pythonCode,
       pythonBenchmark,
       benchmarkString,
-      currentSolution: bestResult
+      currentSolution: bestResult,
+      historySimplified,
     }
   } catch (error) {
     console.error(`Failed to parse response: ${q3ResponseString}`);
@@ -379,7 +407,8 @@ failures: ${currentFailures.join("\n")}`;
       pythonCode: pythonCode,
       pythonBenchmark: pythonBenchmark,
       benchmarkString: benchmarkString,
-      currentSolution: null
+      currentSolution: null,
+      historySimplified: historySimplified
     }
   }
 }
@@ -402,7 +431,8 @@ async function choiceD(
   currentQuestion: string,
   noNeedToSave?: number,
   prevAbstractText?: string,
-  prevAbstractTitle?: string
+  prevAbstractTitle?: string,
+  historySimplified?: string[]
 ) {
   // Handle action D
   console.log("Selected D : Get Sample Code And Benchmark");
@@ -422,7 +452,7 @@ abstract : ${abstractTitle}/${abstractText}
 doi : ${doiText}
 failures : ${currentFailures.join("\n")}`;
   const q4ResponseString = await openAIClient.getResponse(q4Prompt, GET_SAMPLE_CODE_FROM_ARTICLE_PROMPT(targetTechlonogy), false);
-  if (!noNeedToSave) history.push(`Agent > Python Sample Code for ${abstractTitle}: ${q4ResponseString}`);
+  if (!noNeedToSave) history.push(`${getCurrentTimestamp()} Agent > Python Sample Code for ${abstractTitle}: ${q4ResponseString}`);
   const pyfilePath = noNeedToSave ? `${agentFilePath}/${depth}/${noNeedToSave}` : `${agentFilePath}/${depth}`;
   try {
     await fs.mkdir(pyfilePath, { recursive: true });
@@ -436,7 +466,10 @@ failures : ${currentFailures.join("\n")}`;
       benchmarkString: benchmarkString,
       currentFailures: currentFailures,
       currentQuestions: currentQuestions,
-      evaluationScore: -Infinity
+      evaluationScore: -Infinity,
+      abstractTitle: abstractTitle,
+      abstractText: abstractText,
+      historySimplified: historySimplified
     };
   }
   const q4_2Prompt = `Reason: ${reason}
@@ -450,7 +483,7 @@ failures : ${currentFailures.join("\n")}`;
 //     q4_2ResponseString = benchmarkStringOriginal;
 //   }
   let evaluationScore = -Infinity;
-  if (!noNeedToSave) history.push(`Agent > Generated new benchmark: ${q4_2ResponseString}`);
+  if (!noNeedToSave) history.push(`${getCurrentTimestamp()} Agent > Generated new benchmark: ${q4_2ResponseString}`);
   try {
     await tryWriteFile(`${pyfilePath}/benchmark.py`, q4_2ResponseString);
     let currentBenchmarkString = benchmarkString;
@@ -471,7 +504,7 @@ failures : ${currentFailures.join("\n")}`;
       benchmarkString = JSON.stringify({
         error: "Benchmark generation failed"
       });
-      history.push(`Agent > Benchmark response is null or empty.`);
+      history.push(`${getCurrentTimestamp()} Agent > Benchmark response is null or empty.`);
     }
     if (noNeedToSave || currentEvaluationScore > prevEvaluationScore) {
       console.log(`New benchmark is better than previous. Updating benchmark and code.`);
@@ -482,6 +515,8 @@ failures : ${currentFailures.join("\n")}`;
       benchmarkString = prevBenchmarkString;
       pythonBenchmark = prevPythonBenchmark;
       pythonCode = prevPythonCode;
+      abstractTitle = prevAbstractTitle ?? "no available title";
+      abstractText = prevAbstractText ?? "no available abstract";
     }
     if (currentFailures.length > 0) {
       // filter failure
@@ -501,7 +536,7 @@ failures: ${currentFailures.join("\n")}`;
   } catch (error) {
     console.error(`Failed to run or write benchmark file: ${error}`);
     benchmarkString = JSON.stringify({ error: `${error}` });
-    if (!noNeedToSave) history.push(`Agent > Failed to run or write benchmark file: ${error}`);
+    if (!noNeedToSave) history.push(`${getCurrentTimestamp()} Agent > Failed to run or write benchmark file: ${error}`);
     return {
       pythonCode: pythonCode,
       pythonBenchmark: pythonBenchmark,
@@ -509,11 +544,14 @@ failures: ${currentFailures.join("\n")}`;
       benchmarkString: benchmarkString,
       currentFailures: currentFailures,
       currentQuestions: currentQuestions,
-      evaluationScore: -Infinity
+      evaluationScore: -Infinity,
+      abstractTitle: abstractTitle,
+      abstractText: abstractText,
+      historySimplified: historySimplified,
     };
   }
   currentQuestions = currentQuestions.filter((q) => q !== currentQuestion);
-  if (!noNeedToSave) history.push(`Agent > Benchmark Result for ${abstractTitle}: ${benchmarkString}`);
+  if (!noNeedToSave) history.push(`${getCurrentTimestamp()} Agent > Benchmark Result for ${abstractTitle}: ${benchmarkString}`);
   return {
     pythonCode: pythonCode,
     pythonBenchmark: pythonBenchmark,
@@ -522,6 +560,9 @@ failures: ${currentFailures.join("\n")}`;
     currentFailures: currentFailures,
     currentQuestions: currentQuestions,
     evaluationScore: evaluationScore,
+    abstractTitle: abstractTitle,
+    abstractText: abstractText,
+    historySimplified: historySimplified,
   };
 }
 
@@ -539,7 +580,8 @@ async function choiceE(
   pythonBenchmark: string,
   benchmarkString: string,
   targetTechlonogy: string,
-  currentFailures: string[]
+  currentFailures: string[],
+  historySimplified: string[],
 ) {
   // Handle action E
   console.log("Selected E : Fail Analysis")
@@ -553,7 +595,7 @@ Python benchmark: ${pythonBenchmark}
 Benchmark: ${benchmarkString}
 History:\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}`;
   const q5ResponseString = await openAIClient.getResponse(q5Prompt, FAIL_ANALYSIS_PROMPT(targetTechlonogy), false);
-  history.push(`Agent > Fail Analysis for ${abstractTitle}: ${q5ResponseString}`);
+  history.push(`${getCurrentTimestamp()} Agent > Fail Analysis for ${abstractTitle}: ${q5ResponseString}`);
   try {
     await fs.mkdir(`${agentFilePath}/${depth}`, { recursive: true });
     await tryWriteFile(`${agentFilePath}/${depth}/failure.json`, q5ResponseString);
@@ -561,6 +603,7 @@ History:\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}`;
     if (!Array.isArray(failureData) || failureData.length === 0 || failureData.some(f => typeof f !== "object")) {
       throw new Error("Failure data is not an array");
     }
+    historySimplified.push(`${getCurrentTimestamp()} Agent > Fail Analysis for ${abstractTitle} is ${failureData.map(f => f.failure).join("\n")}`);
     const newFailures = failureData.map(f => `failure: ${f.failure}\ncause: ${f.cause}\ntype: ${f.type}\nevidence: ${f.evidence}\nconfidence: ${f.confidence}\ninsight: ${f.insight}`);
     currentFailures = newFailures;
   } catch(error) {
@@ -569,6 +612,7 @@ History:\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}`;
   return {
     history: history,
     currentFailures: currentFailures,
+    historySimplified: historySimplified,
   }
 }
 
@@ -584,6 +628,7 @@ async function choiceF(
   targetTechlonogy: string,
   currentFailures: string[],
   abstractTitle: string,
+  historySimplified: string[],
 ) {
   // Handle action E
   console.log("Selected F : Generate new benchmark")
@@ -595,7 +640,8 @@ scenario : ${benchmarkString}
 failures : ${currentFailures.join("\n")}`;
   const q6ResponseString = await openAIClient.getResponse(q6Prompt, GET_BENCHMARK_FROM_CODE_PROMPT(targetTechlonogy), false);
   pythonBenchmark = q6ResponseString;
-  history.push(`Agent > Generated new benchmark: ${q6ResponseString}`);
+  history.push(`${getCurrentTimestamp()} Agent > Generated new benchmark: ${q6ResponseString}`);
+  historySimplified.push(`${getCurrentTimestamp()} Agent > Generated new benchmark`);
   try {
     await tryWriteFile(`${agentFilePath}/${depth}/benchmark.py`, q6ResponseString);
     if (
@@ -609,9 +655,9 @@ failures : ${currentFailures.join("\n")}`;
       benchmarkString = JSON.stringify(r);
       const evaluationScore = evaluateMatrics(r as any);
       console.log(`Evaluation score for ${abstractTitle} is ${evaluationScore} (-Infinity if failed, 100 if perfect)`);
-      history.push(`Agent > Evaluation score for ${abstractTitle} is ${evaluationScore} (-Infinity if failed, 100 if perfect)`);
+      history.push(`${getCurrentTimestamp()} Agent > Evaluation score for ${abstractTitle} is ${evaluationScore} (-Infinity if failed, 100 if perfect)`);
+      historySimplified.push(`${getCurrentTimestamp()} Agent > Evaluation score for ${abstractTitle} is ${evaluationScore} (-Infinity if failed, 100 if perfect)`);
     }
-    history.push(`Agent > Generated new benchmark result: ${q6ResponseString}`);
     if (currentFailures.length === 0) {
       console.log("No current failures to filter."); 
       return {
@@ -619,6 +665,7 @@ failures : ${currentFailures.join("\n")}`;
         currentFailures,
         benchmarkString,
         pythonBenchmark,
+        historySimplified,
       };
     }
     // filter failure
@@ -635,12 +682,13 @@ failures: ${currentFailures.join("\n")}`;
   } catch (error) {
     console.error(`Failed to run or write benchmark file: ${error}`);
     benchmarkString = JSON.stringify({ error: `${error}` });
-    history.push(`Agent > Failed to run or write benchmark code : ${error}`);
+    history.push(`${getCurrentTimestamp()} Agent > Failed to run or write benchmark code : ${error}`);
     return {
       history,
       currentFailures,
       benchmarkString,
       pythonBenchmark,
+      historySimplified,
     };
   }
   return {
@@ -648,6 +696,7 @@ failures: ${currentFailures.join("\n")}`;
     currentFailures,
     benchmarkString,
     pythonBenchmark,
+    historySimplified,
   };
 }
 
@@ -680,6 +729,14 @@ async function main(q: string, doi: string) {
     console.error(`Failed to read benchmark from ${filePath}${benchmarkPath}`);
     return;
   }
+  let rootIdeaEvaluationScore: number = -Infinity;
+  try {
+    const benchmark = JSON.parse(benchmarkString);
+    rootIdeaEvaluationScore = evaluateMatrics(benchmark);
+  } catch (error) {
+    console.error(`Failed to parse benchmark JSON: ${error}`);
+    rootIdeaEvaluationScore = -100; 
+  }
   // maybe we don't need to parse the benchmark JSON
 
   // get improvements
@@ -698,6 +755,7 @@ async function main(q: string, doi: string) {
   let depth = 0;
   let history: string[] = [];
   let historyOnlySelection: string[] = [];
+  let historySimplified: string[] = [];
   let currentQuestions: string[] = [];
   let currentQuestion: string = "";
   let currentImprovements: any[] = [];
@@ -710,9 +768,11 @@ async function main(q: string, doi: string) {
   const agentFilePath = `${filePath}/${Date.now()}/agent`;
   await fs.mkdir(agentFilePath, { recursive: true });
   console.log("Init History...")
-  history.push(`User > Title : ${abstractTitle}`);
-  history.push(`User > Abstract : ${abstractText}`);
-  history.push(`User > Benchmark Content : ${benchmarkString}`);
+  history.push(`${getCurrentTimestamp()} User > Title : ${abstractTitle}`);
+  history.push(`${getCurrentTimestamp()} User > Abstract : ${abstractText}`);
+  history.push(`${getCurrentTimestamp()} User > Benchmark Content : ${benchmarkString}`);
+  historySimplified.push("Start AI Loop");
+  historySimplified.push(`${getCurrentTimestamp()} User > Title : ${abstractTitle} | ${rootIdeaEvaluationScore}`);
   console.log("Start Orchestration Loop");
   // TODO : Add Finish Tool
   while(depth < MAX_DEPTH) {
@@ -735,26 +795,29 @@ async function main(q: string, doi: string) {
     }
     const reason = response1.reason ?? "";
     const instruction = response1.instruction ?? "";
-    history.push(`Agent > Action: ${response1.action} With Reason: ${reason}`);
+    history.push(`${getCurrentTimestamp()} Agent > Action: ${response1.action} With Reason: ${reason}`);
     historyOnlySelection.push(response1.action);
+    historySimplified.push(`${getCurrentTimestamp()} Agent > Action: ${response1.action} With Reason: ${reason.slice(0, 100)}...`);
     switch(response1.action) {
       case "A":
         // Handle action A
-        const {history: h1, currentQuestions: cq1} = await choiceA(
+        const {history: h1, currentQuestions: cq1, historySimplified: hs1} = await choiceA(
           history,
           agentFilePath,
           depth, reason,
           instruction,
           abstractText,
           doiText,
-          targetTechlonogy
+          targetTechlonogy,
+          historySimplified
         );
         history = h1;
         currentQuestions = cq1;
+        historySimplified = hs1;
         break;
       case "B":
         // Handle action B
-        const {history: h2, currentImprovements: ci2} = await choiceB(
+        const {history: h2, currentImprovements: ci2, historySimplified: hs2} = await choiceB(
           history,
           agentFilePath,
           depth,
@@ -762,10 +825,12 @@ async function main(q: string, doi: string) {
           instruction,
           currentQuestions,
           principlesArray,
-          targetTechlonogy
+          targetTechlonogy,
+          historySimplified
         );
         history = h2;
         currentImprovements = ci2;
+        historySimplified = hs2;
         break;
       case "C":
         const {
@@ -782,6 +847,7 @@ async function main(q: string, doi: string) {
           pythonBenchmark: pb3,
           benchmarkString: bs3,
           currentSolution: cs3,
+          historySimplified: hs3,
         } = await choiceC(history,
           agentFilePath,
           depth,
@@ -801,7 +867,8 @@ async function main(q: string, doi: string) {
           pythonCode,
           benchmarkStringOriginal ?? "",
           currentQuestions,
-          currentSolution
+          currentSolution,
+          historySimplified
         );
         history = h3;
         abstractText = ab3;
@@ -816,6 +883,7 @@ async function main(q: string, doi: string) {
         pythonBenchmark = pb3;
         benchmarkString = bs3;
         currentSolution = cs3;
+        historySimplified = hs3;
         break;
       case "D":
         const {
@@ -825,7 +893,10 @@ async function main(q: string, doi: string) {
           benchmarkString: bs4,
           currentFailures: cf4,
           currentQuestions: cq4,
-          evaluationScore: ev4
+          evaluationScore: ev4,
+          abstractTitle: ati4,
+          abstractText: ate4,
+          historySimplified: hs4
         } = await choiceD(
           history,
           agentFilePath,
@@ -842,6 +913,10 @@ async function main(q: string, doi: string) {
           pythonCode,
           currentQuestions,
           currentQuestion,
+          undefined,
+          abstractText,
+          abstractTitle,
+          historySimplified
         );
         pythonCode = pc4;
         pythonBenchmark = pb4;
@@ -849,12 +924,17 @@ async function main(q: string, doi: string) {
         benchmarkString = bs4;
         currentFailures = cf4;
         currentQuestions = cq4;
-        history.push(`Agent > Evaluation score for ${abstractTitle} is ${ev4}(-Infinity if failed, 100 if perfect)`);
+        abstractTitle = ati4;
+        abstractText = ate4;
+        historySimplified = hs4 ?? [];
+        history.push(`${getCurrentTimestamp()} Agent > Evaluation score for ${abstractTitle} is ${ev4}(-Infinity if failed, 100 if perfect)`);
+        historySimplified.push(`${getCurrentTimestamp()} Agent > Evaluation score for ${abstractTitle} is ${ev4}(-Infinity if failed, 100 if perfect)`);
         break;
       case "E":
         const {
           history: h5,
-          currentFailures: cf5
+          currentFailures: cf5,
+          historySimplified: hs5
         } = await choiceE(
           history,
           agentFilePath,
@@ -869,17 +949,20 @@ async function main(q: string, doi: string) {
           pythonBenchmark,
           benchmarkString,
           targetTechlonogy,
-          currentFailures
+          currentFailures,
+          historySimplified
         );
         history = h5;
         currentFailures = cf5;
+        historySimplified = hs5;
         break;
       case "F":
         const {
           history: h6,
           currentFailures: cf6,
           benchmarkString: bs6,
-          pythonBenchmark: pb6
+          pythonBenchmark: pb6,
+          historySimplified: hs6
         } = await choiceF(
           history,
           agentFilePath,
@@ -891,21 +974,25 @@ async function main(q: string, doi: string) {
           benchmarkString,
           targetTechlonogy,
           currentFailures,
-          abstractTitle
+          abstractTitle,
+          historySimplified
         );
         history = h6;
         currentFailures = cf6;
         benchmarkString = bs6;
         pythonBenchmark = pb6;
+        historySimplified = hs6;
         break;
       default:
         console.error(`Unhandled action: ${response1.action}`);
         return;
     }
     await tryWriteFile(`${agentFilePath}/${depth}/history.json`, JSON.stringify(history, null, 2));
+    await tryWriteFile(`${agentFilePath}/${depth}/history_simplified.json`, JSON.stringify(historySimplified, null, 2));
     depth++;
   }
   await tryWriteFile(`${agentFilePath}/history.json`, JSON.stringify(history, null, 2));
+  await tryWriteFile(`${agentFilePath}/history_simplified.json`, JSON.stringify(historySimplified, null, 2));
   await fs.mkdir(`${agentFilePath}/python`, { recursive: true });
   await fs.mkdir(`${agentFilePath}/benchmark`, { recursive: true });
   await tryWriteFile(`${agentFilePath}/python/sample.py`, pythonCode);
@@ -920,6 +1007,7 @@ const targetTechlonogy = "Round Robin, load balancing";
 // 10.12928_telkomnika.v16i3.5601
 // 10.1088_1742-6596_2404_1_012047 -> difficult to improve solution
 // 10.1155_2016_3896065
-// 10.3745_jips.2013.9.3.379
-const doi = "10.3745_jips.2013.9.3.379";
+// 10.3745_jips.2013.9.3.379 -> enable to improve solution
+// 10.48084_etasr.12773
+const doi = "10.48084_etasr.12773";
 main(targetTechlonogy, doi);
