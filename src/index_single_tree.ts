@@ -1014,6 +1014,7 @@ const targetTechlonogy = "Round Robin, load balancing";
 // 10.1088_1742-6596_2404_1_012047 -> difficult to improve solution
 // 10.1155_2016_3896065
 // 10.3745_jips.2013.9.3.379 -> enable to improve solution
-// 10.48084_etasr.12773
-const doi = "10.48084_etasr.12773";
+// 10.48084_etasr.12773 -> difficult to improve solution
+// 10.21742_apjcri.2016.09.01
+const doi = "10.21742_apjcri.2016.09.01";
 main(targetTechlonogy, doi);

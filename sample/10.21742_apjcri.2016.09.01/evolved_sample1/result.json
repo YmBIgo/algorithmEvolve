@@ -1,0 +1,32 @@
+{
+    "scenario": "bursty_traffic",
+    "metrics": {
+        "average_response_time": 10.405887795809477,
+        "p95_response_time": 26.607291941005684,
+        "p99_response_time": 27.736093019031824,
+        "average_waiting_time": 10.35041185241675,
+        "throughput": 32.89,
+        "completion_rate": 1,
+        "algorithm_execution_time": 0.005418641
+    },
+    "request_counts": {
+        "total": 3289,
+        "completed": 3289,
+        "failed": 0,
+        "rejected": 0,
+        "dropped": 0,
+        "incomplete": 0
+    },
+    "assumptions": [
+        "Three unit-capacity servers; service demand is known at admission.",
+        "The refined policy allows two short-first overtakes per waiting long-first dispatch.",
+        "Shared-queue RR policies use a fixed 0.055-second quantum.",
+        "The original single-server policy is run as three round-robin-sharded instances.",
+        "Batch ordering is tested with both its original batch-mean quantum and the fixed quantum.",
+        "Equal-time arrivals precede slice endings; all events at a time precede dispatch.",
+        "Size groups use 0.04 and 0.07 seconds as boundaries; boundary values enter the higher group.",
+        "Latency and waiting metrics use completed jobs; percentiles use linear interpolation.",
+        "The observation horizon is 100 seconds; unfinished jobs remain incomplete.",
+        "Scheduler wall time covers admission, selection, start and turn-end calls, including unsuccessful selections."
+    ]
+}

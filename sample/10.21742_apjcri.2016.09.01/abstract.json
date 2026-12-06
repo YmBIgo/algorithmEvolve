@@ -1,0 +1,124 @@
+{
+  "id": "10.21742/apjcri.2016.09.01",
+  "doi": "10.21742/apjcri.2016.09.01",
+  "title": "<strong class=\"highlight\">Load</strong> <strong class=\"highlight\">Balancing</strong> Strategy using <strong class=\"highlight\">Round</strong> <strong class=\"highlight\">Robin</strong> Algorithm",
+  "slug": "load-balancing-strategy-using-round-pnEpmRY",
+  "authors": [
+    {
+      "authorName": "Dong Hyun Youm",
+      "authorSlug": "dong-hyun-youm-DaWrYj",
+      "authorSequenceNumber": 1,
+      "affiliation": "Dankook University",
+      "affiliationSlug": "dankook-university-kvQ3",
+      "affiliations": [
+        "Dankook University"
+      ],
+      "affiliationSlugs": [
+        "dankook-university-kvQ3"
+      ]
+    }
+  ],
+  "journal": "Asia-Pacific Journal of Convergent Research Interchange",
+  "shortJournal": "APJCRI",
+  "publisher": "Future Convergence Technology Research Society",
+  "memberId": 26454,
+  "abstract": "As indicated by that the <strong class=\"highlight\">load</strong> is disseminated to the servers.\n\nBasically there are 2 types of <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong> algorithm depending on their implementation method according to: A. Static <strong class=\"highlight\">Load</strong> <strong class=\"highlight\">Balancing</strong> Algorithm: It does not depend on the current state of the system. Earlier before theincoming request it decides that at which server the request will be executed.\n\nIn the present cloud foundation the <strong class=\"highlight\">load</strong> adjusting idea at few levels. In more terrible circumstances VM stack <strong class=\"highlight\">balancer</strong> takes choice to relocate VM instead of VM <strong class=\"highlight\">load</strong> with help of VMM [7][8][9] In essential <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> calculation the <strong class=\"highlight\">Load</strong> <strong class=\"highlight\">balancer</strong> allots a VM to asking for hub in cyclic way similarly among every single accessible hub. Fundamental preferred standpoint of this calculation is that it uses every one of the assets in an adjusted request and equivalent quantities of VMs are apportioned to every one of the hubs. Substantial reaction time is a disadvantage in <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> design as it prompts to debasement of framework execution.\n\nA good scheduling algorithm must possess following Characteristics: The random arrival of <strong class=\"highlight\">load</strong> in such an environment can cause some server to be heavily <strong class=\"highlight\">loaded</strong> while other server is idle or only lightly <strong class=\"highlight\">loaded</strong>. Equally <strong class=\"highlight\">load</strong> distributing improves performance by transferring <strong class=\"highlight\">load</strong> from heavily <strong class=\"highlight\">loaded</strong> server. Here the client 1st demands the <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancer</strong> to check the privilege virtual machine that get thereto <strong class=\"highlight\">load</strong> effortlessly and play out the operations that is given by the customer . In this calculation the customer 1st demands the <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancer</strong> to find Associate in Nursing acceptable Virtual Machine to play out the desired operation. For that here it is represents a slight change in the <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> algorithm, called as modified <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> algorithm. This modified <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> algorithm is the combination of shortest job first(SJF) and <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>(RR). By calculating the modified <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> the parameters like high waiting time, response time are overcome. The modified <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> gives the better performance than <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> algorithm.",
+  "year": 2016,
+  "date": "2016-09-30",
+  "lastUpdate": 1614209458,
+  "volume": "2",
+  "issue": "3",
+  "page": "1-10",
+  "tally": {
+    "total": 2,
+    "supporting": 0,
+    "contradicting": 0,
+    "mentioning": 1,
+    "unclassified": 1,
+    "doi": null,
+    "citingPublications": 15
+  },
+  "issns": [
+    "2508-9080"
+  ],
+  "editorialNotices": [],
+  "normalizedTypes": [
+    "article"
+  ],
+  "isOa": true,
+  "oaStatus": "bronze",
+  "meshTypes": [],
+  "relevancyScore": 34.117455,
+  "citations": [
+    {
+      "id": 2053877280,
+      "source": "10.21742/apjcri.2016.09.01",
+      "target": "10.5120/913-1291",
+      "negative": 0.000984957441687584,
+      "positive": 0.0005205566412769258,
+      "neutral": 1,
+      "section": "introduction",
+      "expertClassification": null,
+      "type": "mentioning",
+      "typeConfidence": 1,
+      "snippet": "",
+      "lang": "en",
+      "langConfidence": 0.8899999856948853,
+      "refLocation": "b8/1",
+      "memberId": null,
+      "selfCites": [],
+      "snippetHidden": true
+    },
+    {
+      "id": 2053877278,
+      "source": "10.21742/apjcri.2016.09.01",
+      "target": "10.5120/ijca2016910258",
+      "negative": 0.0019888688810169694,
+      "positive": 0.0012404927983880043,
+      "neutral": 1,
+      "section": "introduction",
+      "expertClassification": null,
+      "type": "mentioning",
+      "typeConfidence": 1,
+      "snippet": "",
+      "lang": "en",
+      "langConfidence": 0.8999999761581421,
+      "refLocation": "b2/1",
+      "memberId": null,
+      "selfCites": [],
+      "snippetHidden": true
+    },
+    {
+      "id": 2053877279,
+      "source": "10.21742/apjcri.2016.09.01",
+      "target": "10.5120/17475-8361",
+      "negative": 0.001118221879005432,
+      "positive": 0.0008648781222291291,
+      "neutral": 1,
+      "section": "introduction",
+      "expertClassification": null,
+      "type": "mentioning",
+      "typeConfidence": 1,
+      "snippet": "",
+      "lang": "en",
+      "langConfidence": 0.9599999785423279,
+      "refLocation": "b5/1",
+      "memberId": null,
+      "selfCites": [],
+      "snippetHidden": true
+    }
+  ],
+  "fulltextExcerpts": [
+    "As indicated by that the <strong class=\"highlight\">load</strong> is disseminated to the servers.\n\nBasically there are 2 types of <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancing</strong> algorithm depending on their implementation method according to: A. Static <strong class=\"highlight\">Load</strong> <strong class=\"highlight\">Balancing</strong> Algorithm: It does not depend on the current state of the system. Earlier before theincoming request it decides that at which server the request will be executed.\n\nIn the present cloud foundation the <strong class=\"highlight\">load</strong> adjusting idea at few levels.",
+    "In more terrible circumstances VM stack <strong class=\"highlight\">balancer</strong> takes choice to relocate VM instead of VM <strong class=\"highlight\">load</strong> with help of VMM [7][8][9] In essential <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> calculation the <strong class=\"highlight\">Load</strong> <strong class=\"highlight\">balancer</strong> allots a VM to asking for hub in cyclic way similarly among every single accessible hub. Fundamental preferred standpoint of this calculation is that it uses every one of the assets in an adjusted request and equivalent quantities of VMs are apportioned to every one of the hubs.",
+    "Substantial reaction time is a disadvantage in <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> design as it prompts to debasement of framework execution.\n\nA good scheduling algorithm must possess following Characteristics: The random arrival of <strong class=\"highlight\">load</strong> in such an environment can cause some server to be heavily <strong class=\"highlight\">loaded</strong> while other server is idle or only lightly <strong class=\"highlight\">loaded</strong>. Equally <strong class=\"highlight\">load</strong> distributing improves performance by transferring <strong class=\"highlight\">load</strong> from heavily <strong class=\"highlight\">loaded</strong> server.",
+    "Here the client 1st demands the <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancer</strong> to check the privilege virtual machine that get thereto <strong class=\"highlight\">load</strong> effortlessly and play out the operations that is given by the customer . In this calculation the customer 1st demands the <strong class=\"highlight\">load</strong> <strong class=\"highlight\">balancer</strong> to find Associate in Nursing acceptable Virtual Machine to play out the desired operation.",
+    "For that here it is represents a slight change in the <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> algorithm, called as modified <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> algorithm. This modified <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> algorithm is the combination of shortest job first(SJF) and <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong>(RR). By calculating the modified <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> the parameters like high waiting time, response time are overcome. The modified <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> gives the better performance than <strong class=\"highlight\">round</strong> <strong class=\"highlight\">robin</strong> algorithm."
+  ],
+  "highlightedFields": [
+    "fulltextExcerpts",
+    "abstract",
+    "citations.snippet",
+    "title"
+  ]
+}

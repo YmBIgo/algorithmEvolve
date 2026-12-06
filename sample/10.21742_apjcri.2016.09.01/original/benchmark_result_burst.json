@@ -1,0 +1,33 @@
+{
+  "scenario": "bursty_traffic",
+  "metrics": {
+    "average_response_time": 13.474121548422177,
+    "p95_response_time": 30.447020769210674,
+    "p99_response_time": 32.50124270905999,
+    "average_waiting_time": 13.418645605029448,
+    "throughput": 32.89,
+    "completion_rate": 1.0,
+    "algorithm_execution_time": 0.01031046
+  },
+  "request_counts": {
+    "total": 3289,
+    "completed": 3289,
+    "failed": 0,
+    "rejected": 0,
+    "dropped": 0,
+    "incomplete": 0
+  },
+  "assumptions": [
+    "Workload is uniformly distributed in millions of instructions; each 1000 MIPS server executes workload / 1000 seconds of service.",
+    "Poisson arrivals are generated independently within each rate interval using seed 42; workload and integer priority are generated with the same seeded random stream.",
+    "Priority is uniformly distributed from 1 through 10 inclusive; the supplied algorithm does not use priority.",
+    "Servers are identical, process one request at a time, and have unlimited queues; context switches and dispatch have zero simulated duration.",
+    "All arrivals and slice completions at the same virtual timestamp are processed before dispatch; the batch boundary and preemption behavior are preserved.",
+    "Initial batch SJF, fixed mean quantum, FIFO requeue; online arrivals wait for the next batch. Multiple-server dispatch and continuous quantum are adaptations, not specified by the paper.",
+    "The observation window is 0 through 100 seconds, with arrivals strictly before 100 seconds and completions at 100 included. Unfinished requests are incomplete; there are no failures, rejections, drops, or post-window draining.",
+    "Response and waiting-time statistics use completed requests only; waiting time is response time minus total service time. Percentiles use linear interpolation between sorted observations.",
+    "Throughput is completions divided by the 100-second observation window; completion rate is completions divided by arrivals.",
+    "Algorithm execution time is measured wall-clock time spent in submit, select, start, and completion calls, including calls that cannot dispatch; it is not added to simulated time.",
+    "The scheduler's numerical completion tolerance is also applied by the simulation when deciding whether a slice completes a request."
+  ]
+}
