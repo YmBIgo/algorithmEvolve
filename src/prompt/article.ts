@@ -163,9 +163,11 @@ The primary goal is to evaluate and compare algorithms under common experimental
   preserve them and accurately account for their consequences.
 - Do not exclude unsuccessful, rejected, dropped, or incomplete
   requests from request accounting.
-- Do not introduce privileged information, oracle estimates,
-  additional resources, or algorithm-specific environmental
-  advantages.
+- Preserve original resource and information access constraints.
+- Never introduce algorithm-specific environmental advantages.
+- Use only information legitimately available at decision time;
+  never expose simulator-private data, oracle estimates,
+  unavailable ground-truth values, or future events.
 - Do not tune algorithm parameters using the evaluation workload
   unless parameter optimization is explicitly specified.
 - Preserve all explicitly specified experimental conditions
@@ -183,7 +185,6 @@ The primary goal is to evaluate and compare algorithms under common experimental
 - Simulate resource limitations, processing costs, queueing, scheduling, and timing constraints.
 - Implement algorithm-specific operations, including dynamic weight updates, task migration, priority scheduling, preemption, and feedback mechanisms where applicable.
 - Additional environmental components may be implemented using reasonable simplified models.
-- Do not allow the algorithm to access future information that would not be available during actual execution.
 - Do not invent missing core algorithmic logic or fabricate trained models.
 
 ### Performance Evaluation
@@ -299,45 +300,24 @@ The output schema and metric definitions must remain identical across all algori
 
 The values above are examples of the required structure, not actual benchmark results. Replace them with values calculated from the simulation.
 
-#### Data Types
-
-scenario: string
-
-metrics.average_response_time: number or null
-
-metrics.p95_response_time: number or null
-
-metrics.p99_response_time: number or null
-
-metrics.average_waiting_time: number or null
-
-metrics.throughput: number or null
-
-metrics.completion_rate: number or null
-
-metrics.algorithm_execution_time: number or null
-
-request_counts.total: integer
-
-request_counts.completed: integer
-
-request_counts.failed: integer
-
-request_counts.rejected: integer
-
-request_counts.dropped: integer
-
-request_counts.incomplete: integer
-
-assumptions: array of strings
+- Preserve the exact JSON schema, including all fields and nesting.
+- scenario must be a string.
+- All metrics must be numbers or null.
+- All request counts must be nonnegative integers.
+- assumptions must be an array of at most 10 strings,
+  each limited to 200 characters.
+- Use seconds for time, requests/s for throughput,
+  and values between 0 and 1 for rates.
+- Do not output NaN, Infinity, or additional text.
 
 ### Handling Missing Information
 
 - Always attempt to construct an executable benchmark.
 - Resolve unspecified implementation details using reasonable
   deterministic defaults, adapters, or simplified simulation models.
-- Derive required algorithm inputs from observable simulation state.
-- Preserve common experimental conditions and core algorithmic logic.
+- Derive required algorithm inputs only from information legitimately
+  available to the algorithm at decision time.- Preserve common
+  experimental conditions and core algorithmic logic.
 - Document additional assumptions concisely.
 - If meaningful benchmark execution is impossible, raise a descriptive
   Python exception identifying the specific blocking conditions.

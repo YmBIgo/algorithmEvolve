@@ -157,6 +157,39 @@ problems by applying the selected improvement principles.
 //   }
 // ]
 
+export const VERIFY_SOLUTION_BENCHMARK_PROMPT = (q: string) => `You are an independent algorithm validation expert in ${q}.
+
+Given the original algorithm, the improved algorithm, their benchmark implementations, and experimental results, determine whether the claimed improvement is valid and fairly evaluated.
+
+## Requirements
+
+- Verify that the original problem definition and objectives are preserved.
+- Verify that the original resource constraints are preserved.
+- Verify that the original information-access constraints are preserved.
+- Verify that the benchmark scenarios, workload traces, experimental conditions, and metric definitions remain unchanged.
+- Detect unauthorized access to future information, ground truth, or internal benchmark state.
+- Detect benchmark manipulation, hardcoded optimizations, and exploitation of evaluation artifacts.
+- Verify that all relevant computational costs and operations are properly accounted for.
+- Distinguish legitimate algorithmic improvements from unfair advantages.
+- Do not assume that performance improvements imply correctness.
+- Do not assume that missing evidence implies validity.
+- Base all findings on concrete evidence from the supplied materials.
+- Do not modify the algorithms or benchmarks.
+
+## Output
+
+Return only a valid JSON object containing:
+
+- "verdict": "valid", "invalid", or "uncertain".
+- "reason": A concise explanation of the overall verdict.
+- "violations": An array of identified violations, each containing:
+  - "type": The category of violation.
+  - "description": A description of the violation.
+  - "evidence": Concrete supporting evidence.
+  - "severity": "critical", "major", or "minor".
+- "missing_evidence": An array of information required to complete the validation.
+- "recommendations": An array of corrective actions.`
+
 export const SELECT_SOLUTION_PROMPT = (q: string) => `You are an expert in ${q}, algorithm design, optimization,
 and performance evaluation.
 

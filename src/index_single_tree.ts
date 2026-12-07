@@ -273,12 +273,9 @@ Failures:\n${currentFailures.join("\n")}`;
         undefined,
         historySimplified
         );
-        const bsD = result.benchmarkString;
-        const evD = result.evaluationScore;
-        history.push(`${getCurrentTimestamp()} Agent > Evaluation score for ${candidateTitle} is ${evD}(-Infinity if failed, 100 if perfect)`);
-        historySimplified.push(`${getCurrentTimestamp()} Agent > Evaluation score for ${candidateTitle} is ${evD}(-Infinity if failed, 100 if perfect)`);
-        const matricsJson = JSON.parse(bsD);
-        const score = evaluateMatrics(matricsJson);
+        const score = result.evaluationScore;
+        history.push(`${getCurrentTimestamp()} Agent > Evaluation score for ${candidateTitle} is ${score}(-Infinity if failed, 100 if perfect)`);
+        historySimplified.push(`${getCurrentTimestamp()} Agent > Evaluation score for ${candidateTitle} is ${score}(-Infinity if failed, 100 if perfect)`);
         console.log(`Score for index ${index}: ${score}`);
         const fixedResult = {
           pythonCode,
@@ -801,9 +798,9 @@ async function main(q: string, doi: string) {
     }
     const reason = response1.reason ?? "";
     const instruction = response1.instruction ?? "";
-    history.push(`${getCurrentTimestamp()} Agent > Action: ${response1.action} With Reason: ${reason}`);
+    history.push(`${getCurrentTimestamp()} Agent > Depth ${depth} Action: ${response1.action} With Reason: ${reason}`);
     historyOnlySelection.push(response1.action);
-    historySimplified.push(`${getCurrentTimestamp()} Agent > Action: ${response1.action} With Reason: ${reason.slice(0, 100)}...`);
+    historySimplified.push(`${getCurrentTimestamp()} Agent > Depth ${depth} Action: ${response1.action} With Reason: ${reason.slice(0, 100)}...`);
     switch(response1.action) {
       case "A":
         // Handle action A
@@ -1015,6 +1012,7 @@ const targetTechlonogy = "Round Robin, load balancing";
 // 10.1155_2016_3896065
 // 10.3745_jips.2013.9.3.379 -> enable to improve solution
 // 10.48084_etasr.12773 -> difficult to improve solution
-// 10.21742_apjcri.2016.09.01
-const doi = "10.21742_apjcri.2016.09.01";
+// 10.21742_apjcri.2016.09.01 -> enable to improve solution
+//  10.5281_zenodo.15479273
+const doi = "10.5281_zenodo.15479273";
 main(targetTechlonogy, doi);
