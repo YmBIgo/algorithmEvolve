@@ -1,4 +1,10 @@
 // TODO : Implement tree search AI Agent for algorithm improvement
+/* TREE SEARCH IMPLEMENTATION SPECIFICATION : 
+0. Define search tree
+1. Add tool call "H" which add branch to the search tree for further exploration
+  -> branch addition of "H" canbe applied for not only solutions but also improvements and problems
+2. Orchestration should accept search tree input and decide the next action based on the current state of the tree and the agent's reasoning.
+*/
 import fs from "fs/promises";
 import { openAIClient } from "./llm/openai.js";
 import { FAIL_ANALYSIS_FILTER_PROMPT, FAIL_ANALYSIS_PROMPT, GET_IMPROVEMENT_PROMPT, GET_PROBLEM_PROMPT, GET_SOLUTION_PROMPT, SINGLE_TREE_ORCHESTRATION_PROMPT } from "./prompt/agent.js";
