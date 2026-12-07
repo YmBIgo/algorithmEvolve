@@ -1,6 +1,7 @@
 # TREE SEARCH IMPLEMENTATION SPECIFICATION
 
 Implement Tree Search in src/index_tree.ts
+prompt of tree search should be added in src/prompt/tree.ts
 
 ## 0. Search Tree Definition
 
