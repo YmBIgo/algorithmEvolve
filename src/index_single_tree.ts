@@ -7,7 +7,7 @@ import { runPython } from "./utils/process.js";
 import { getCurrentTimestamp } from "./utils/time.js";
 
 const VALID_ACTIONS = ["A", "B", "C", "D", "E", "F"];
-const MAX_DEPTH = 30;
+const MAX_DEPTH = 50;
 const MAX_TOKEN = 200000;
 
 interface BenchmarkMetrics {
@@ -70,9 +70,9 @@ function evaluateMatrics(result: BenchmarkResult): number {
         return -Infinity;
     }
     return 100 * (
-      0.45 * utility(m.average_response_time!, 10) +
-      0.25 * utility(m.p95_response_time!, 20) +
-      0.25 * utility(m.p99_response_time!, 20) +
+      0.49 * utility(m.average_response_time!, 10) +
+      0.23 * utility(m.p95_response_time!, 20) +
+      0.23 * utility(m.p99_response_time!, 20) +
       0.05 * utility(m.algorithm_execution_time!, 0.02)
     );
   } catch (error) {
@@ -1004,15 +1004,14 @@ async function main(q: string, doi: string) {
 }
 
 const targetTechlonogy = "Round Robin, load balancing";
-// 10.5281_zenodo.15479273
 // 10.1109_smartcloud55982.2022.00044
 // 10.1109_icaace61206.2024.10549453 -> enable to improve solution (TODO : should test results)
 // 10.12928_telkomnika.v16i3.5601
 // 10.1088_1742-6596_2404_1_012047 -> difficult to improve solution
 // 10.1155_2016_3896065
 // 10.3745_jips.2013.9.3.379 -> enable to improve solution
-// 10.48084_etasr.12773 -> difficult to improve solution
+// 10.48084_etasr.12773 -> difficult to simulate original algorithm
 // 10.21742_apjcri.2016.09.01 -> enable to improve solution
-//  10.5281_zenodo.15479273
-const doi = "10.5281_zenodo.15479273";
+//  10.5281_zenodo.15479273 -> difficult to improve solution
+const doi = "10.1088_1742-6596_2404_1_012047";
 main(targetTechlonogy, doi);
