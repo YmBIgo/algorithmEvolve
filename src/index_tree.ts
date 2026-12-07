@@ -80,6 +80,13 @@ interface Finding {
   sources: string[];
 }
 type Ask = (input: unknown, instructions: string) => Promise<string>;
+const actionLabels: Record<string, string> = {
+  A: "Identify problems", B: "Match improvement principles", C: "Propose solutions",
+  D: "Implement and evaluate", E: "Analyze evaluation", F: "Confirm evaluation",
+  G: "Finish search", H: "Create branch", I: "Switch branch", J: "Inspect branch",
+  K: "Update branch status",
+};
+const logSummary = (value: string) => value.replace(/\s+/g, " ").trim().slice(0, 240);
 const normalize = (value: string) => value.normalize("NFKC").toLowerCase().replace(/[\p{P}\s]+/gu, " ").trim();
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 const latest = (node: Branch) => node.versions[node.versions.length - 1]!;
@@ -189,6 +196,9 @@ export async function exploreTree(technology: string, doi: string, ask: Ask): Pr
   const abstract = paper.fulltextExcerpts?.join(" ") || paper.abstract;
   if (!abstract || !Array.isArray(principles) || !principles.length) throw new Error("Missing paper context or improvement principles");
   const out = await fs.mkdtemp(`${input}/tree-`);
+  console.log(`[tree] Starting ${technology} | DOI ${doi}`);
+  console.log(`[tree] Budget: ${MAX_STEPS} decisions, ${MAX_EVALUATIONS} evaluations (including baseline)`);
+  console.log(`[tree] Output: ${out}`);
   const harnessPath = `${out}/benchmark_burst.py`;
   const runnerPath = `${out}/benchmark_runner.py`;
   await Promise.all([fs.writeFile(harnessPath, harness), fs.writeFile(runnerPath, benchmarkRunner)]);
@@ -210,6 +220,9 @@ export async function exploreTree(technology: string, doi: string, ask: Ask): Pr
   async function evaluate(node: Branch, step: number, implementation: string | null): Promise<Evaluation> {
     if (evaluations >= MAX_EVALUATIONS) throw new Error("Evaluation budget exhausted");
     evaluations++;
+    const started = Date.now();
+    const label = `[evaluation ${evaluations}/${MAX_EVALUATIONS} | ${node.id}]`;
+    console.log(`${label} Running ${implementation ?? "baseline"}`);
     const result: Evaluation = { outcome: "benchmark_failure", score: null, implementation, benchmark: null, detail: "" };
     try {
       const { stdout } = await runPython("python3", [runnerPath, harnessPath, ...(implementation ? [resolve(out, implementation)] : [])], {
@@ -234,6 +247,11 @@ export async function exploreTree(technology: string, doi: string, ask: Ask): Pr
     }
     evaluated.push({ node: node.id, step, result });
     await save(`evaluation-${step}.json`, result);
+    const counts = result.benchmark?.request_counts;
+    const scoreText = result.score === null ? "" : ` | score ${result.score.toFixed(2)}`;
+    const requests = counts ? ` | completed ${counts.completed}/${counts.total}` : "";
+    console.log(`${label} ${result.outcome}${scoreText}${requests} | ${((Date.now() - started) / 1000).toFixed(2)}s`);
+    if (result.outcome !== "validated") console.log(`${label} ${logSummary(result.detail)}`);
     return result;
   }
   const root = await evaluate(active, 0, null);
@@ -294,6 +312,7 @@ export async function exploreTree(technology: string, doi: string, ask: Ask): Pr
     active.status = "failed";
     termination = "fixed baseline could not be validated";
     await checkpoint();
+    console.log(`[tree] Stopped: ${termination}`);
     return out;
   }
   await checkpoint();
@@ -307,6 +326,11 @@ export async function exploreTree(technology: string, doi: string, ask: Ask): Pr
     let progress = false;
     let attemptKey: string | undefined;
     let findingCount = findings.length;
+    const firstFinding = findings.length;
+    const firstEvaluation = evaluated.length;
+    const prefix = `[step ${step}/${MAX_STEPS} | ${origin.id} v${version}]`;
+    const started = Date.now();
+    console.log(`\n${prefix} Selecting action | ${origin.status} | ${nodes.size} branches`);
     try {
       decision = readDecision(parse(await ask({
         title, doi, active: { id: origin.id, version, status: origin.status, state: stateView(state) },
@@ -328,6 +352,10 @@ export async function exploreTree(technology: string, doi: string, ask: Ask): Pr
       }, treeOrchestrationPrompt(technology))));
       inspection = null;
       const { action, instruction, reason } = decision;
+      const target = decision.targetNodeId ? ` → ${decision.targetNodeId}` : "";
+      console.log(`${prefix} ${action} · ${actionLabels[action]}${target}`);
+      console.log(`${prefix} Reason: ${logSummary(reason)}`);
+      if (instruction.trim()) console.log(`${prefix} Instruction: ${logSummary(instruction)}`);
       const evidence = [...new Set(decision.evidenceIds ?? [])];
       const sources = evidence.map(id => {
         const finding = findings.find(entry => entry.id === id);
@@ -551,12 +579,29 @@ export async function exploreTree(technology: string, doi: string, ask: Ask): Pr
       outcome = `Rejected: ${message(error).slice(0, 1000)}`;
     }
     if (attemptKey) attempts.set(attemptKey, { findingCount, outcome });
-    events.push({ step, node: origin.id, version, decision, result: outcome });
+    const event = { step, node: origin.id, version, decision, result: outcome };
+    events.push(event);
     stalled = progress ? 0 : stalled + 1;
     if (progress) {
       visited.clear();
       visited.add(active.id);
     }
+    const historyDir = `actions/${String(step).padStart(3, "0")}-${decision?.action ?? "invalid"}`;
+    const activeVersion = active.versions.length - 1;
+    await fs.mkdir(`${out}/${historyDir}`, { recursive: true });
+    await save(`${historyDir}/history.json`, {
+      ...event,
+      actionLabel: decision ? actionLabels[decision.action] : null,
+      originAfter: { id: origin.id, version: origin.versions.length - 1, status: origin.status },
+      activeAfter: { id: active.id, version: activeVersion, status: active.status },
+      progress,
+      stalledSteps: stalled,
+      elapsedMs: Date.now() - started,
+      findings: findings.slice(firstFinding),
+      evaluations: evaluated.slice(firstEvaluation),
+    });
+    console.log(`${prefix} ${logSummary(outcome)} | active ${active.id} v${activeVersion} | ${((Date.now() - started) / 1000).toFixed(2)}s`);
+    console.log(`${prefix} History: ${historyDir}/history.json`);
     if (decision?.action === "G" && outcome === "Search finished") break;
     if (stalled >= MAX_STALLED_STEPS) {
       termination = "no meaningful progress";
@@ -565,6 +610,7 @@ export async function exploreTree(technology: string, doi: string, ask: Ask): Pr
     await checkpoint();
   }
   await checkpoint();
+  console.log(`\n[tree] Finished: ${logSummary(termination)} | ${nodes.size} branches, ${events.length} decisions, ${evaluations} evaluations`);
   return out;
 }
 const targetTechnology = "Round Robin, load balancing";
