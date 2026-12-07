@@ -577,7 +577,7 @@ const doi = "10.48084_etasr.12773";
 // 10.3745_jips.2013.9.3.379 !
 // 10.48084_etasr.12773 x
 // 10.21742_apjcri.2016.09.01 !
-//  10.5281_zenodo.15479273 x
+// 10.5281_zenodo.15479273 x
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { openAIClient } = await import("./llm/openai.js");

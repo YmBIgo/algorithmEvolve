@@ -6,7 +6,7 @@
 
 ## 実行結果のサンプル
 
-`sample/` には、SDN とクラウドの負荷分散を扱う2本の論文について、ベースラインと計3件の改善案のベンチマークコード、測定結果、探索履歴を収録しています。バーストトラフィックでの比較と、割当先を固定したキュー評価の結果は、[実行結果の README](sample/README.md) を参照してください。
+`sample/` には、4本の論文について、ベースラインと計5件の改善案のベンチマークコードと測定結果を収録しています。一部の実験には探索履歴もあります。バーストトラフィックでの比較と、割当先を固定したキュー評価の結果は、[実行結果の README](sample/README.md) を参照してください。
 
 ## 実行環境
 
@@ -18,7 +18,7 @@
 
 ## セットアップ
 
-リポジトリのルートで実行します。対象技術を変更する場合は、使うエントリーポイントの末尾にある `targetTechlonogy` を編集し、入力データのディレクトリ名も合わせてください。
+リポジトリのルートで実行します。対象技術を変更する場合は、準備・探索で使うエントリーポイントの末尾にある対象技術の定数を編集し、入力データのディレクトリ名も合わせてください。定数名は `tree` では `targetTechnology`、他のモードと準備では `targetTechlonogy` です。
 
 ```sh
 npm ci --ignore-scripts
@@ -44,18 +44,29 @@ npm run prepare
 
 ## 改善案を探索する
 
-準備の出力から、`abstract.json`、`python/sample.py`、`benchmark/benchmark_burst.py`、`benchmark/benchmark_result_burst.json` が揃った DOI を選びます。使うモードに対応するソースファイル末尾の `doi` を設定し、`npm run build` で再ビルドしてから探索コマンドを実行します。現在の既定 DOI は `single` が `10.1109/ICAACE61206.2024.10549453`、`single-tree` が `10.3745/jips.2013.9.3.379` です。
+準備の出力から対象の DOI を選びます。各モードで、論文ディレクトリの `abstract.json` と、対象技術のディレクトリにある `improvement_candidates/principles_flat.json` を使います。
 
 | コマンド | エントリーポイント | 動作 |
 | --- | --- | --- |
 | `npm run single` | [src/index_single.ts](src/index_single.ts) | LLM が選んだ改善案を順に実装・評価します。探索ループは最大20ステップです。 |
-| `npm run single-tree` | [src/index_single_tree.ts](src/index_single_tree.ts) | 複数の改善案を並行評価し、測定値から算出したスコアで候補を選びます。探索ループは最大30ステップです。 |
+| `npm run single-tree` | [src/index_single_tree.ts](src/index_single_tree.ts) | 同じステップ内の複数候補を並行評価し、選んだ状態を次のステップに引き継ぎます。探索ループは最大50ステップです。 |
+| `npm run tree -- <DOI>` | [src/index_tree.ts](src/index_tree.ts) | 独立した状態を持つ枝を作成し、枝を切り替えながら探索します。探索判断は最大100回、ベースラインを含む評価は最大60回です。 |
 
-`single-tree` の候補評価では、失敗・拒否・ドロップがなく、完了率が99.9%以上の候補を対象に、平均・p95・p99 の応答時間とアルゴリズム実行時間をスコア化します。
+### 単一の状態を引き継ぐ探索
 
-どちらのモードもバーストトラフィックの測定結果をベースラインに使います。探索結果は `data/<対象技術>/<DOI>/<タイムスタンプ>/agent/` に保存されます。`history.json` に探索履歴が入り、ステップ番号のディレクトリに生成コードや測定結果の `result.json` などが出力されます。
+`single` と `single-tree` は、準備済みの `python/sample.py`、`benchmark/benchmark_burst.py`、`benchmark/benchmark_result_burst.json` を使います。どちらも既定 DOI は `10.1109/ICAACE61206.2024.10549453` です。対象を変更するには、対応するソースファイル末尾の `doi` を編集して再ビルドします。
+
+探索結果は `data/<対象技術>/<DOI>/<タイムスタンプ>/agent/` に保存されます。`history.json` に探索履歴が入り、ステップ番号のディレクトリに生成コードや測定結果の `result.json` などが出力されます。
 
 `single-tree` は探索ループ終了後に、保持している実装を `python/sample.py`、ベンチマークコードと測定結果をそれぞれ `benchmark/benchmark.py` と `benchmark/result.json` に保存します。
+
+### 複数の枝を保持する木探索
+
+`tree` は論文ディレクトリの `benchmark/benchmark_burst.py` をベースラインとして実行します。候補の評価でも同じコードを使い、`LoadBalancer` クラスだけを差し替えます。DOI 引数を省略した場合は `10.48084/etasr.12773` を使います。
+
+LLM は現在の枝、探索木、共有された知見をもとに次の操作を選びます。H で保存済みの状態から枝を作り、I で既存の枝に戻れます。進展のない判断が10回続くと停止します。評価では失敗・拒否・ドロップがなく、完了率が99.9%以上の結果を対象に、平均・p95・p99 の応答時間とアルゴリズム実行時間をスコア化します。
+
+結果は `data/<対象技術>/<DOI>/tree-*/` に保存されます。`tree.json` に枝ごとの状態履歴、探索操作、出所付きの知見、評価結果、検証済みの上位候補が入ります。候補のコードは `candidate-*.py`、各評価の記録は `evaluation-*.json` で確認できます。
 
 ## リポジトリ構成
 
@@ -64,8 +75,9 @@ npm run prepare
 | [src/preparation.ts](src/preparation.ts) | 論文検索、実装生成、ベースラインの測定 |
 | [src/api/](src/api/) | Scite と OpenAlex の API 呼び出し |
 | [src/llm/](src/llm/)・[src/prompt/](src/prompt/) | OpenAI クライアントと生成・探索用プロンプト |
+| [src/prompt/tree.ts](src/prompt/tree.ts) | 木探索の操作選択と候補実装のプロンプト |
 | [sample/](sample/) | 保存済みのベンチマークコード、測定結果、探索履歴 |
 | [sample_data/](sample_data/) | 実験への入力となる負荷シナリオと改善原則 |
 | [doc/flow.md](doc/flow.md) | 探索フローの設計メモ |
 
-`npm start` が参照する [src/index.ts](src/index.ts) は設定定数のみのため、実験には上記の準備・探索コマンドを使います。
+実験は上記の準備・探索コマンドから実行します。
