@@ -416,7 +416,8 @@ the performance, efficiency, reliability, or adaptability of ${q}.
 - Do not assume access to future outcomes or hidden information.
 - Do not propose specific algorithms or improvement methods.
 - Avoid redundant or semantically equivalent variables.
-- You can think out of the box and consider unconventional variables.
+- You can think out of the box and consider unconventional variables,
+  and generate as many as possible variables and parameters up to 150.
 - Return only a valid JSON array of strings.
 `;
 
