@@ -7,7 +7,7 @@ import { runPython } from "./utils/process.js";
 import { getCurrentTimestamp } from "./utils/time.js";
 
 const VALID_ACTIONS = ["A", "B", "C", "D", "E", "F", "G"];
-const MAX_DEPTH = 30;
+const MAX_DEPTH = 35;
 const MAX_TOKEN = 200000;
 
 interface BenchmarkMetrics {
@@ -717,7 +717,7 @@ async function choiceG(
 ) {
   // Implement the logic for choice A here
   // Handle action A
-  console.log("Selected A : Get Current Questions")
+  console.log("Selected G : Get Current Variables")
   const q1Prompt = `Reason: ${reason}
 Instruction: ${instruction}
 History:\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}`;
@@ -1068,12 +1068,11 @@ async function main(q: string, doi: string) {
 const targetTechlonogy = "Round Robin, load balancing";
 // 10.1109_smartcloud55982.2022.00044
 // 10.1109_icaace61206.2024.10549453 -> enable to improve solution
-// 10.12928_telkomnika.v16i3.5601
 // 10.1088_1742-6596_2404_1_012047 -> difficult to improve solution
 // 10.1155_2016_3896065
 // 10.3745_jips.2013.9.3.379 -> enable to improve solution
 // 10.48084_etasr.12773 -> difficult to simulate original algorithm
 // 10.21742_apjcri.2016.09.01 -> enable to improve solution
-//  10.5281_zenodo.15479273 -> difficult to improve solution
-const doi = "10.1109_smartcloud55982.2022.00044";
+// 10.5281_zenodo.15479273 -> difficult to improve solution
+const doi = "10.1109_icaace61206.2024.10549453";
 main(targetTechlonogy, doi);
