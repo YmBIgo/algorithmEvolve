@@ -1,12 +1,12 @@
 import fs from "fs/promises";
 import { openAIClient } from "./llm/openai.js";
-import { FAIL_ANALYSIS_FILTER_PROMPT, FAIL_ANALYSIS_PROMPT, GET_IMPROVEMENT_PROMPT, GET_PROBLEM_PROMPT, GET_SOLUTION_PROMPT, SINGLE_TREE_ORCHESTRATION_PROMPT } from "./prompt/agent.js";
+import { FAIL_ANALYSIS_FILTER_PROMPT, FAIL_ANALYSIS_PROMPT, GENERATE_VARIABLES_PROMPT, GET_IMPROVEMENT_PROMPT, GET_PROBLEM_PROMPT, GET_SOLUTION_PROMPT, SINGLE_TREE_ORCHESTRATION_PROMPT } from "./prompt/agent.js";
 import { GET_BENCHMARK_FROM_CODE_PROMPT, GET_SAMPLE_CODE_FROM_ARTICLE_PROMPT } from "./prompt/article.js";
 import { tryReadFile, tryWriteFile } from "./utils/files.js";
 import { runPython } from "./utils/process.js";
 import { getCurrentTimestamp } from "./utils/time.js";
 
-const VALID_ACTIONS = ["A", "B", "C", "D", "E", "F"];
+const VALID_ACTIONS = ["A", "B", "C", "D", "E", "F", "G"];
 const MAX_DEPTH = 30;
 const MAX_TOKEN = 200000;
 
@@ -209,6 +209,7 @@ async function choiceC(
   currentQuestions: string[],
   currentSolution: any,
   historySimplified: string[],
+  currentVariables: string[],
 ) {
   // Handle action C
   console.log("Selected C : Get Solution");
@@ -222,6 +223,7 @@ benchmark: ${benchmarkString}
 Improvements:\n${currentImprovements.map((q) => `## problem: ${q.problem}
 ## improvement: ${q.improvement}
 ## reason: ${q.reason}`).join("\n")}
+Current Parameters:\n${currentVariables.join("\n")}
 History:\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}
 Failures:\n${currentFailures.join("\n")}`;
   // special care to generate valid and high-quality solutions
@@ -632,6 +634,7 @@ async function choiceF(
   currentFailures: string[],
   abstractTitle: string,
   historySimplified: string[],
+  currentVariables: string[],
 ) {
   // Handle action E
   console.log("Selected F : Generate new benchmark")
@@ -640,7 +643,8 @@ Instruction: ${instruction}
 algorithm : ${pythonCode}
 benchmark: ${pythonBenchmark}
 scenario : ${benchmarkString}
-failures : ${currentFailures.join("\n")}`;
+failures : ${currentFailures.join("\n")}
+current parameters: ${currentVariables.join("\n")}`;
   const q6ResponseString = await openAIClient.getResponse(q6Prompt, GET_BENCHMARK_FROM_CODE_PROMPT(targetTechlonogy), false);
   pythonBenchmark = q6ResponseString;
   history.push(`${getCurrentTimestamp()} Agent > Generated new benchmark: ${q6ResponseString}`);
@@ -701,6 +705,42 @@ failures: ${currentFailures.join("\n")}`;
     pythonBenchmark,
     historySimplified,
   };
+}
+async function choiceG(
+  history: string[],
+  agentFilePath: string,
+  depth: number,
+  reason: string,
+  instruction: string,
+  targetTechlonogy: string,
+  historySimplified: string[]
+) {
+  // Implement the logic for choice A here
+  // Handle action A
+  console.log("Selected A : Get Current Questions")
+  const q1Prompt = `Reason: ${reason}
+Instruction: ${instruction}
+History:\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}`;
+  const q1ResponseString = await openAIClient.getResponse(q1Prompt, GENERATE_VARIABLES_PROMPT(targetTechlonogy), true);
+  try {
+    const currentVariables = JSON.parse(q1ResponseString);
+    history.push(`${getCurrentTimestamp()} Agent > Add Current Variables: ${currentVariables.join("\n")}`);
+    historySimplified.push(`${getCurrentTimestamp()} Agent > Add Current Variables ${currentVariables.join("\n")}`)
+    await fs.mkdir(`${agentFilePath}/${depth}`, { recursive: true });
+    await tryWriteFile(`${agentFilePath}/${depth}/variables.json`, JSON.stringify(currentVariables, null, 2));
+    return {
+      history,
+      currentVariables,
+      historySimplified,
+    };
+  } catch (e) {
+    console.error(`Failed to generate variables: ${e}`);
+    return {
+      history,
+      currentVariables: [],
+      historySimplified,
+    }
+  }
 }
 
 async function main(q: string, doi: string) {
@@ -766,6 +806,7 @@ async function main(q: string, doi: string) {
   let currentFailures: string[] = [];
   let solutionCandidates: any[] = [];
   let currentSolution: any | null = null;
+  let currentVariables: string[] = [];
   let pythonCode: string = await tryReadFile(`${filePath}/python/sample.py`) ?? "not provided ...";
   let pythonBenchmark: string = await tryReadFile(`${filePath}/benchmark/benchmark_burst.py`) ?? "not provided ...";
   const agentFilePath = `${filePath}/${Date.now()}/agent`;
@@ -784,6 +825,7 @@ async function main(q: string, doi: string) {
     const prompt = `[Selection History]: ${historyOnlySelection.join("->")}
 [currentProblems]: ${currentQuestions.join("\n")}
 [currentProblem]: ${currentQuestion}
+[parameters]: ${currentVariables.join("\n")}
 [currentImprovementCandidates]: ${currentImprovements.map((q) => `## problem: ${q.problem}
 ## improvement: ${q.improvement}
 ## reason: ${q.reason}`).join("\n")}
@@ -871,7 +913,8 @@ async function main(q: string, doi: string) {
           benchmarkStringOriginal ?? "",
           currentQuestions,
           currentSolution,
-          historySimplified
+          historySimplified,
+          currentVariables
         );
         history = h3;
         abstractText = ab3;
@@ -978,13 +1021,32 @@ async function main(q: string, doi: string) {
           targetTechlonogy,
           currentFailures,
           abstractTitle,
-          historySimplified
+          historySimplified,
+          currentVariables
         );
         history = h6;
         currentFailures = cf6;
         benchmarkString = bs6;
         pythonBenchmark = pb6;
         historySimplified = hs6;
+        break;
+      case "G":
+        const {
+          history: h7,
+          currentVariables: cv7,
+          historySimplified: hs7
+        } = await choiceG(
+          history,
+          agentFilePath,
+          depth,
+          reason,
+          instruction,
+          targetTechlonogy,
+          historySimplified
+        );
+        history = h7;
+        currentVariables = cv7;
+        historySimplified = hs7;
         break;
       default:
         console.error(`Unhandled action: ${response1.action}`);
@@ -1005,7 +1067,7 @@ async function main(q: string, doi: string) {
 
 const targetTechlonogy = "Round Robin, load balancing";
 // 10.1109_smartcloud55982.2022.00044
-// 10.1109_icaace61206.2024.10549453 -> enable to improve solution (TODO : should test results)
+// 10.1109_icaace61206.2024.10549453 -> enable to improve solution
 // 10.12928_telkomnika.v16i3.5601
 // 10.1088_1742-6596_2404_1_012047 -> difficult to improve solution
 // 10.1155_2016_3896065
@@ -1013,5 +1075,5 @@ const targetTechlonogy = "Round Robin, load balancing";
 // 10.48084_etasr.12773 -> difficult to simulate original algorithm
 // 10.21742_apjcri.2016.09.01 -> enable to improve solution
 //  10.5281_zenodo.15479273 -> difficult to improve solution
-const doi = "10.1109_icaace61206.2024.10549453";
+const doi = "10.1109_smartcloud55982.2022.00044";
 main(targetTechlonogy, doi);

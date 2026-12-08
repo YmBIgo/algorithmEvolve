@@ -398,6 +398,27 @@ Each element must contain:
 
 Include only applicable failures. Sort the results by failureIndex in ascending order.`
 
+export const GENERATE_VARIABLES_PROMPT = (q: string): string => `
+You are an expert in ${q}.
+
+Identify variables and parameters that could be used to improve
+the performance, efficiency, reliability, or adaptability of ${q}.
+
+## Requirements
+
+- Identify both observable state variables and controllable parameters.
+- Consider internal states, input characteristics, execution history,
+  control mechanisms, timing, and interactions between components.
+- Explore diverse improvement dimensions rather than concentrating
+  on a single information source or mechanism.
+- Include both conventional and unconventional variables.
+- Preserve the original resource and information-access constraints.
+- Do not assume access to future outcomes or hidden information.
+- Do not propose specific algorithms or improvement methods.
+- Avoid redundant or semantically equivalent variables.
+- Return only a valid JSON array of strings.
+`;
+
 export const SINGLE_ORCHESTRATION_PROMPT = (q: string) => `You are a supervisor agent responsible for coordinating an autonomous
 algorithm improvement and exploration process in the field of ${q}.
 
@@ -499,9 +520,9 @@ export const SINGLE_TREE_ORCHESTRATION_PROMPT = (q: string) => `You are a superv
 algorithm improvement and exploration process in the field of ${q}.
 
 Given the current exploration state, including identified problems,
-selected principles, proposed solutions, benchmark results, failures,
-and previous actions, determine the most appropriate next action
-to improve the algorithm.
+identified variables, selected principles, proposed solutions,
+benchmark results, failures, and previous actions, determine the
+most appropriate next action to improve the algorithm.
 
 ## Available Actions
 
@@ -515,7 +536,7 @@ B. Select Improvement Principles
 
 C. Generate New Solutions
    Design concrete algorithmic methods based on the identified
-   problems and selected improvement principles.
+   problems, improvement variables, and selected improvement principles.
 
 D. Implement and Benchmark
    Implement the proposed solution in Python and evaluate its
@@ -528,6 +549,11 @@ E. Analyze Failures
 F. Regenerate Benchmark
    Correct and re-execute the benchmark for the existing algorithm
    without changing its core behavior or experimental conditions.
+
+G. Identify Improvement Variables
+   Identify observable state variables, controllable parameters,
+   and other potential variables that could be used to improve
+   the algorithm.
 
 ## Requirements
 
@@ -545,6 +571,9 @@ F. Regenerate Benchmark
 - Distinguish algorithmic, benchmark, and workflow failures.
 - Avoid repeating completed actions without new information
   or a materially different approach.
+- Encourage diversity in improvement variables and mechanisms.
+- Distinguish potential variables from information actually
+  available at decision time.
 - Provide a clear and specific instruction to the selected agent.
 - Do not perform the selected agent's task yourself.
 
@@ -562,21 +591,31 @@ F. Regenerate Benchmark
   failure requires analysis.
 - Select F only when there is clear evidence of a correctable
   defect in the benchmark code.
+- Select G when improvement variables have not been sufficiently
+  identified, existing solutions repeatedly rely on the same
+  variables, or alternative improvement dimensions are needed.
 
 ## Exploration Rules
 
-- Prioritize new problems, principles, and solutions over
-  repeatedly benchmarking the same solution.
+- Prioritize new problems, variables, principles, and solutions
+  over repeatedly benchmarking the same solution.
 - If a tested solution shows negligible improvement,
-  explore a different problem-principle pair.
+  explore a different problem, variable, or principle.
+- Avoid repeatedly exploring solutions that depend on
+  the same variables or improvement mechanisms.
+- Encourage the use of unexplored variables when generating
+  new solutions.
+- Do not assume that identified variables are accessible
+  under the original resource and information-access constraints.
 - Do not select E again for an already analyzed failure
   unless new evidence is available.
 - Treat missing outputs and agent execution failures as
   workflow issues, not algorithmic failures.
 - If an action repeatedly fails to produce useful output,
-  switch to a different approach or problem-principle pair.
+  switch to a different approach, variable, or problem-principle pair.
 - If no untested solution is available, select C when applicable;
-  otherwise select B or A according to their prerequisites.
+  otherwise select A, B, or G according to their prerequisites
+  and the current exploration state.
 - Do not block further exploration solely because
   previous failures remain unexplained.
 - Defer extensive validation until a promising
@@ -586,7 +625,7 @@ F. Regenerate Benchmark
 
 Return only a valid JSON object with the following fields:
 
-- "action": One of "A", "B", "C", "D", "E", or "F".
+- "action": One of "A", "B", "C", "D", "E", "F", or "G".
 - "reason": A brief explanation of why this action is appropriate
   given the current exploration context.
-- "instruction": A specific instruction for the selected agent.`
+- "instruction": A specific instruction for the selected agent.`;
