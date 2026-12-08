@@ -7,7 +7,7 @@ import { runPython } from "./utils/process.js";
 import { getCurrentTimestamp } from "./utils/time.js";
 
 const VALID_ACTIONS = ["A", "B", "C", "D", "E", "F"];
-const MAX_DEPTH = 50;
+const MAX_DEPTH = 30;
 const MAX_TOKEN = 200000;
 
 interface BenchmarkMetrics {
@@ -333,7 +333,7 @@ Failures:\n${currentFailures.join("\n")}`;
     pythonBenchmark = winner.pythonBenchmark;
     benchmarkString = winner.benchmarkString;
     console.log(`Selected solution index: ${resultIndex} : ${bestResult.name} with score: ${maxScore}`);
-    history.push(`${getCurrentTimestamp()} Agent > Current Solution: ${JSON.stringify(bestResult)} with score : ${maxScore}`);
+    history.push(`${getCurrentTimestamp()} Agent > Current Solution: ${bestResult.name} | ${bestResult.solution} ${bestResult.expectedBenefit} ${bestResult.tradeoffs} ${bestResult.improvement} with score : ${maxScore}`);
     historySimplified.push(`${getCurrentTimestamp()} Agent > Selected solution index: ${resultIndex} : ${bestResult.name} | ${bestResult.solution} with score: ${maxScore}`);
     solutionCandidates = q3Response
       .filter((_: any, index: number) => index !== resultIndex);
@@ -525,7 +525,7 @@ failures : ${currentFailures.join("\n")}`;
       // filter failure
       const q3_failiurePrompt = `Reason: ${reason}
 Instruction: ${instruction}
-python: ${JSON.stringify(pythonCode)}
+python: ${pythonCode}
 python benchmark: ${pythonBenchmark}
 failures: ${currentFailures.join("\n")}`;
       const q3_failureResponseString = await openAIClient.getResponse(q3_failiurePrompt, FAIL_ANALYSIS_FILTER_PROMPT(targetTechlonogy), false);
@@ -672,7 +672,7 @@ failures : ${currentFailures.join("\n")}`;
       };
     }
     // filter failure
-    const q3_failiurePrompt = `python: ${JSON.stringify(pythonCode)}
+    const q3_failiurePrompt = `python: ${pythonCode}
 python benchmark: ${pythonBenchmark}
 failures: ${currentFailures.join("\n")}`;
     const q3_failureResponseString = await openAIClient.getResponse(q3_failiurePrompt, FAIL_ANALYSIS_FILTER_PROMPT(targetTechlonogy), false);
