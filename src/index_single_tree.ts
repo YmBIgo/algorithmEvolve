@@ -147,7 +147,8 @@ async function choiceB(
   currentQuestions: any[],
   principlesArray: any[],
   targetTechlonogy: string,
-  historySimplified: string[]
+  historySimplified: string[],
+  currentVariables: string[]
 ) {
   // Handle action B
   console.log("Selected B : Get Current Improvements")
@@ -155,6 +156,7 @@ async function choiceB(
 Instruction: ${instruction}
 problems : ${currentQuestions.join("\n")}
 Improvement Principles:\n${principlesArray.join("\n")}
+Current Variables:\n${currentVariables.join("\n")}
 History:\n${JSON.stringify(getLessThanMaxTokenHistory(history, MAX_TOKEN))}`;
   const q2ResponseString = await openAIClient.getResponse(
     q2Prompt,
@@ -871,7 +873,8 @@ async function main(q: string, doi: string) {
           currentQuestions,
           principlesArray,
           targetTechlonogy,
-          historySimplified
+          historySimplified,
+          currentVariables
         );
         history = h2;
         currentImprovements = ci2;

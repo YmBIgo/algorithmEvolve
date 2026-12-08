@@ -138,12 +138,12 @@ problems by applying the selected improvement principles.
   of the original algorithm.
 - Allow increases in computational complexity only when justified by
   substantial expected benefits.
-- Generate 5–10 materially distinct methods per problem-principle pair
-  where feasible.
 - Explore different algorithmic mechanisms rather than minor
   variations of the same approach.
 - Prioritize methods with significant potential to improve the
-  target benchmark metrics.`
+  target benchmark metrics.
+- Generate 5–10 materially distinct methods per problem-principle pair
+  where feasible.`
 
 // 参考 for GET_SOLUTION_PROMPT
 // [
@@ -416,6 +416,7 @@ the performance, efficiency, reliability, or adaptability of ${q}.
 - Do not assume access to future outcomes or hidden information.
 - Do not propose specific algorithms or improvement methods.
 - Avoid redundant or semantically equivalent variables.
+- You can think out of the box and consider unconventional variables.
 - Return only a valid JSON array of strings.
 `;
 
